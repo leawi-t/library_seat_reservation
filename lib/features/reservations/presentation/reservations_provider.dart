@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'clock_provider.dart';
+import '../../../core/providers/clock_provider.dart';
 import '../../seats/domain/booking_draft.dart';
 import '../../seats/domain/seat.dart';
 import '../../seats/presentation/seats_provider.dart';

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/features/reservations/data/in_memory_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/domain/booking_failure.dart';
 import 'package:library_seat_reservation/features/reservations/domain/reservation.dart';
-import 'package:library_seat_reservation/features/reservations/presentation/clock_provider.dart';
+import 'package:library_seat_reservation/core/providers/clock_provider.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/reservations_provider.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:library_seat_reservation/features/seats/domain/booking_draft.dart';
