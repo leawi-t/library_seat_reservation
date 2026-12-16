@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../auth/presentation/widgets/auth_account_section.dart';
 import '../../catalog/presentation/widgets/saved_study_notes_section.dart';
 import 'reservations_provider.dart';
 import 'widgets/active_reservation_card.dart';
@@ -49,6 +50,8 @@ class _ReservationsContent extends ConsumerWidget {
         const SavedStudyNotesSection(),
         const SizedBox(height: AppSpacing.lg),
         const ReservationPreferencesSection(),
+        const SizedBox(height: AppSpacing.lg),
+        const AuthAccountSection(),
       ],
     );
   }

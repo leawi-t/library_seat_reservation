@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1053637895129",
+    "project_id": "library-seat-reservation-e3e65",
+    "storage_bucket": "library-seat-reservation-e3e65.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053637895129:android:d63faa7bcdc6712f7e6fc8",
+        "android_client_info": {
+          "package_name": "com.example.library_seat_reservation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBogCOM8tp7glw0dOOJ8PbAPaNOm1oeQhQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/clock_provider.dart';
+import '../../auth/presentation/auth_provider.dart';
 import '../../seats/domain/booking_draft.dart';
 import '../../seats/domain/seat.dart';
 import '../../seats/presentation/seats_provider.dart';
@@ -14,8 +15,10 @@ final reservationRepositoryProvider = Provider<ReservationRepository>((ref) {
   return InMemoryReservationRepository();
 });
 
-/// Placeholder until Firebase Auth arrives in Milestone 2.
-final currentUserIdProvider = Provider<String>((ref) => 'dummy-user-id');
+/// Uses the signed-in user's UID, falling back to a guest ID when signed out.
+final currentUserIdProvider = Provider<String>((ref) {
+  return ref.watch(authStateProvider).value?.uid ?? 'dummy-user-id';
+});
 
 final myReservationsProvider =
     AsyncNotifierProvider<ReservationsNotifier, List<Reservation>>(
