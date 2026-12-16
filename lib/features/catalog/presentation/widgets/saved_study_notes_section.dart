@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../../core/storage/saved_data_reset.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/confirm_and_reset.dart';
 import '../../domain/study_note.dart';
 import '../study_notes_provider.dart';
 import 'book_cover_placeholder.dart';
@@ -44,22 +46,46 @@ class SavedStudyNotesSection extends ConsumerWidget {
             padding: EdgeInsets.symmetric(vertical: AppTheme.spacingMd),
             child: LinearProgressIndicator(),
           ),
-          error: (error, stackTrace) => Card.outlined(
-            child: Padding(
-              padding: const EdgeInsets.all(AppTheme.spacingMd),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('Could not load saved study notes.'),
-                  ),
-                  TextButton(
-                    onPressed: () => ref.invalidate(studyNotesProvider),
-                    child: const Text('Retry'),
-                  ),
-                ],
+          error: (error, stackTrace) {
+            final reset = ref.read(resetSavedStudyNotesProvider);
+            return Card.outlined(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spacingMd),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Could not load saved study notes.'),
+                    Wrap(
+                      spacing: AppTheme.spacingSm,
+                      children: [
+                        TextButton(
+                          onPressed: () => ref.invalidate(studyNotesProvider),
+                          child: const Text('Retry'),
+                        ),
+                        if (reset != null)
+                          TextButton(
+                            onPressed: () async {
+                              final done = await confirmAndReset(
+                                context,
+                                title: 'Reset saved study notes?',
+                                message: 'Study notes saved on this device '
+                                    'cannot be read. Resetting deletes them, '
+                                    'and this cannot be undone.',
+                                reset: reset,
+                              );
+                              if (done && context.mounted) {
+                                ref.invalidate(studyNotesProvider);
+                              }
+                            },
+                            child: const Text('Reset notes'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
           data: (notes) {
             if (notes.isEmpty) {
               return Card.outlined(

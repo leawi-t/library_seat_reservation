@@ -37,7 +37,18 @@ class ActiveReservationCard extends ConsumerWidget {
     );
     if (confirmed != true) return;
 
-    await ref.read(myReservationsProvider.notifier).cancel(reservation.id);
+    try {
+      await ref.read(myReservationsProvider.notifier).cancel(reservation.id);
+    } catch (_) {
+      // Saving to local storage can fail; tell the student, keep the card.
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not cancel your reservation. Try again.'),
+        ),
+      );
+      return;
+    }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Reservation cancelled')));
