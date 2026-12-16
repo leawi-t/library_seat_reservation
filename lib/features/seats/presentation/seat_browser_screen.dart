@@ -70,8 +70,14 @@ class SeatBrowserScreen extends ConsumerWidget {
               ),
               data: (seats) {
                 if (seats.isEmpty) {
-                  return const Center(
-                    child: Text('No seats match the selected filters.'),
+                  final hasFilters =
+                      filters.powerOutletOnly || filters.quietZoneOnly;
+                  return Center(
+                    child: Text(
+                      hasFilters
+                          ? 'No seats match the selected filters.'
+                          : 'No seats available.',
+                    ),
                   );
                 }
 
