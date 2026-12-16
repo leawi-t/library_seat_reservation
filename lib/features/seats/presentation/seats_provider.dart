@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/in_memory_seat_repository.dart';
+import '../data/firestore_seat_repository.dart';
 import '../domain/seat.dart';
 import '../domain/seat_repository.dart';
 
 /// Provides the repository implementation through its abstraction.
 final seatRepositoryProvider = Provider<SeatRepository>((ref) {
-  return InMemorySeatRepository();
+  return FirestoreSeatRepository();
 });
 
 /// Loads the seats from the repository.

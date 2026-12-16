@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/status_message_view.dart';
+import '../../reservations/domain/booking_failure.dart';
 import '../../reservations/presentation/preferences_provider.dart';
 import '../domain/booking_draft.dart';
 import '../domain/seat.dart';
@@ -32,38 +34,74 @@ class SeatDetailScreen extends ConsumerWidget {
       ),
       body: seatAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(
-          child: FilledButton(
-            onPressed: () => ref.invalidate(seatDetailProvider(seatId)),
-            child: const Text('Could not load seat. Retry'),
-          ),
+        error: (error, stackTrace) => StatusMessageView(
+          icon: Icons.error_outline,
+          message: 'Could not load this seat.',
+          actionLabel: 'Retry',
+          onAction: () => ref.invalidate(seatDetailProvider(seatId)),
         ),
         data: (seat) => seat == null
-            ? const Center(child: Text('Seat not found'))
+            ? StatusMessageView(
+                icon: Icons.event_seat_outlined,
+                message: 'Seat not found',
+                actionLabel: 'Back to seats',
+                onAction: () => context.go(AppRoutes.seats),
+              )
             : _SeatBookingBody(seat: seat),
       ),
     );
   }
 }
 
-class _SeatBookingBody extends ConsumerWidget {
+class _SeatBookingBody extends ConsumerStatefulWidget {
   const _SeatBookingBody({required this.seat});
 
   final Seat seat;
 
-  Future<void> _reserve(BuildContext context, WidgetRef ref) async {
-    final failure = await ref.read(bookingDraftProvider.notifier).submit(seat);
-    if (!context.mounted) return;
-    if (failure != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(failure.message)));
+  @override
+  ConsumerState<_SeatBookingBody> createState() => _SeatBookingBodyState();
+}
+
+class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
+  /// True while the reservation is being saved, so a second tap cannot
+  /// book twice and the student sees that something is happening.
+  bool _submitting = false;
+
+  Seat get seat => widget.seat;
+
+  Future<void> _reserve() async {
+    // Captured before the await: booking invalidates seat providers, so
+    // this widget may be rebuilt before the call returns.
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+
+    setState(() => _submitting = true);
+
+    BookingFailure? failure;
+    try {
+      failure = await ref.read(bookingDraftProvider.notifier).submit(seat);
+    } catch (_) {
+      // Saving can fail (for example, storage is full). The notifier has
+      // already released the seat, so the student can simply try again.
+      if (mounted) setState(() => _submitting = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not save your reservation. Please try again.'),
+        ),
+      );
       return;
     }
-    context.go(AppRoutes.reservations);
+
+    if (mounted) setState(() => _submitting = false);
+    if (failure != null) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message)));
+      return;
+    }
+    router.go(AppRoutes.reservations);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final draft = ref.watch(bookingDraftProvider);
@@ -141,12 +179,21 @@ class _SeatBookingBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
           onPressed:
-              seat.isAvailable ? () => _reserve(context, ref) : null,
-          child: Text(
-            seat.isAvailable
-                ? 'Reserve seat ${seat.code}'
-                : 'Seat unavailable',
-          ),
+              seat.isAvailable && !_submitting ? _reserve : null,
+          child: _submitting
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    semanticsLabel: 'Reserving seat',
+                  ),
+                )
+              : Text(
+                  seat.isAvailable
+                      ? 'Reserve seat ${seat.code}'
+                      : 'Seat unavailable',
+                ),
         ),
       ],
     );

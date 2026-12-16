@@ -6,7 +6,7 @@ import 'package:library_seat_reservation/features/catalog/domain/ai_study_except
 import 'package:library_seat_reservation/features/catalog/domain/book_item.dart';
 import 'package:library_seat_reservation/features/catalog/presentation/ai_study_provider.dart';
 import 'package:library_seat_reservation/features/catalog/presentation/study_notes_provider.dart';
-import 'package:library_seat_reservation/features/reservations/presentation/clock_provider.dart';
+import 'package:library_seat_reservation/core/providers/clock_provider.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/preferences_provider.dart';
 
 void main() {
