@@ -61,21 +61,24 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
     context.go(AppRoutes.bookDetail(widget.isbn));
   }
 
-  Future<void> _confirmAndSave() async {
+    Future<void> _confirmAndSave() async {
     final saved =
         await ref.read(aiStudySummaryProvider.notifier).confirmAndSave();
     if (!mounted) return;
     if (saved) {
+      // Captured now: this screen is replaced right below, but the snackbar
+      // (and its View button) lives on after it.
+      final router = GoRouter.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Saved to study notes'),
           action: SnackBarAction(
             label: 'View',
-            onPressed: () => context.go(AppRoutes.reservations),
+            onPressed: () => router.go(AppRoutes.reservations),
           ),
         ),
       );
-      context.go(AppRoutes.bookDetail(widget.isbn));
+      router.go(AppRoutes.bookDetail(widget.isbn));
     }
   }
 
