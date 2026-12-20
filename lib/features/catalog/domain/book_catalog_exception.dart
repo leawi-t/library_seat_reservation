@@ -1,60 +1,64 @@
+/// Why a catalog request failed.
+///
+/// The UI chooses the wording for each case
+/// (see `book_catalog_error_view.dart`), so adding a case here makes
+/// every incomplete `switch` fail to compile.
+/// Not meant for students. 
+
 sealed class BookCatalogException implements Exception {
-  const BookCatalogException(this.message);
+  const BookCatalogException({this.cause});
 
-  final String message;
+  /// The low-level error, kept for logs and debugging only. Never show it.
+  final Object? cause;
 
+  /// Whether pressing "Retry" can reasonably help.
   bool get canRetry;
 
   @override
-  String toString() => message;
+  String toString() => '$runtimeType${cause == null ? '' : ': $cause'}';
 }
 
+/// Offline, DNS failure, connection reset.
 final class BookCatalogNetworkException extends BookCatalogException {
-  const BookCatalogNetworkException({
-    String message = 'Could not reach the book catalog server. Check your connection and try again.'
-  }) : super(message);
+  const BookCatalogNetworkException({super.cause});
 
   @override
   bool get canRetry => true;
 }
 
+/// The server did not answer within the repository's timeout.
 final class BookCatalogTimeoutException extends BookCatalogException {
-  const BookCatalogTimeoutException({
-    String message = 'The book catalog server took too long to respond. Please retry..',
-  }) : super(message);
+  const BookCatalogTimeoutException({super.cause});
 
   @override
   bool get canRetry => true;
 }
 
+/// HTTP 429.
 final class BookCatalogRateLimitException extends BookCatalogException {
-  const BookCatalogRateLimitException({
-    this.retryAfter, 
-    String message = 'Too many requests. Wait a moment and retry.'
-  }) : super(message);
+  const BookCatalogRateLimitException({this.retryAfter, super.cause});
 
+  /// From the `Retry-After` header, when the server sent a readable one.
   final Duration? retryAfter;
 
   @override
   bool get canRetry => true;
 }
 
+/// Any other non-200 status.
 final class BookCatalogServerException extends BookCatalogException {
-  const BookCatalogServerException({
-    required this.statusCode,
-    String message = 'An unexpected error occurred while processing your request.',
-  }) : super(message);
+  const BookCatalogServerException(this.statusCode, {super.cause});
 
   final int statusCode;
 
+  /// 5xx may pass; a 4xx means our request was wrong and repeating it won't help.
   @override
-  bool get canRetry => true;
+  bool get canRetry => statusCode >= 500;
 }
 
+/// The reply was not JSON, or not the shape we expect.
 final class BookCatalogMalformedResponseException extends BookCatalogException {
-  const BookCatalogMalformedResponseException({
-    String message = 'Could not reach the AI study helper. Check your connection and try again.',
-  }) : super(message);
+  const BookCatalogMalformedResponseException({super.cause});
 
   @override
   bool get canRetry => false;

@@ -3,7 +3,7 @@ import 'package:library_seat_reservation/features/catalog/domain/book_catalog_ex
 
 void main() {
   test('Only 5xx server failures can be retried', () {
-    expect(BookCatalogServerException(statusCode: 503).canRetry, isTrue);
-    expect(BookCatalogServerException(statusCode: 404).canRetry, isFalse);
+    expect(BookCatalogServerException(503).canRetry, isTrue);
+    expect(BookCatalogServerException(404).canRetry, isFalse);
   });
 }
