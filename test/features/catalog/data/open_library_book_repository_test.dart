@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:library_seat_reservation/features/catalog/data/open_library_book_repository.dart';
 import 'package:library_seat_reservation/features/catalog/domain/book_catalog_exception.dart';
 
-/// Bytes + explicit charset, so non-Latin-1 text in a test body survives.
+/// Bytes and explicit charset, so non-Latin-1 text in a test body survives.
 http.Response jsonResponse(
   Object body, {
   int status = 200,
@@ -242,8 +242,6 @@ void main() {
       );
     });
 
-    // This tests how WE classify a raw TLS exception. It does not prove what
-    // a live IOClient throws.
     test('a TLS failure becomes a network error', () async {
       final repo = repoFor(MockClient(
         (_) async => throw HandshakeException('bad certificate'),
