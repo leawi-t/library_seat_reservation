@@ -28,6 +28,25 @@ void main() {
       expect(sampleBook.availabilityLabel, '2 ref. copies');
     });
 
+    test('unknown availability is labelled, and counts as no copies', () {
+      final unknown = sampleBook.copyWith(availableReferenceCopies: null);
+
+      expect(unknown.availabilityLabel, 'Availability unknown');
+      expect(unknown.hasKnownAvailability, isFalse);
+      expect(unknown.hasAvailableCopies, isFalse);
+    });
+
+    test('isValidIsbn checks prefix and check digit', () {
+      expect(BookItem.isValidIsbn('978-1-119-32091-3'), isTrue);
+      expect(BookItem.isValidIsbn('978-1-119-32091-4'), isFalse); // bad check digit
+      expect(BookItem.isValidIsbn('9791090636071'), isTrue);      // 979 prefix
+      expect(BookItem.isValidIsbn('9771234567003'), isFalse);     // valid EAN, not an ISBN prefix
+      expect(BookItem.isValidIsbn('0-306-40615-2'), isTrue);
+      expect(BookItem.isValidIsbn('0-306-40615-3'), isFalse);
+      expect(BookItem.isValidIsbn('0-8044-2957-x'), isTrue);      // X check digit
+      expect(BookItem.isValidIsbn('OL82563W'), isFalse);
+    });
+
     test('formats publicationLabel with and without edition', () {
       expect(sampleBook.publicationLabel, '10th ed. · 2018');
       expect(
