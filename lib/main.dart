@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/providers/http_client_provider.dart';
 import 'core/storage/saved_data_reset.dart';
+import 'features/catalog/data/open_library_book_repository.dart';
 import 'features/catalog/data/shared_prefs_study_note_repository.dart';
+import 'features/catalog/presentation/catalog_provider.dart';
 import 'features/catalog/presentation/study_notes_provider.dart';
 import 'features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'features/reservations/data/shared_prefs_user_preferences_store.dart';
@@ -34,6 +37,12 @@ Future<void> main() async {
         studyNoteRepositoryProvider.overrideWithValue(studyNotes),
         userPreferencesStoreProvider.overrideWithValue(
           SharedPrefsUserPreferencesStore(prefs),
+        ),
+        bookRepositoryProvider.overrideWith(
+          (ref) => OpenLibraryBookRepository(
+            client: ref.watch(httpClientProvider),
+            userAgent: 'LibSpace/1.0 (contact: leawitad@gmail.com)',
+          ),
         ),
         // Lets the error states offer "Reset" for unreadable saved data.
         resetSavedReservationsProvider.overrideWithValue(reservations.clear),
