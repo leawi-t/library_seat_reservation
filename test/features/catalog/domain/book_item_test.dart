@@ -28,23 +28,12 @@ void main() {
       expect(sampleBook.availabilityLabel, '2 ref. copies');
     });
 
-    test('unknown availability is labelled, and counts as no copies', () {
+    test('unknown availability is labelled and counts as no copies', () {
       final unknown = sampleBook.copyWith(availableReferenceCopies: null);
 
       expect(unknown.availabilityLabel, 'Availability unknown');
       expect(unknown.hasKnownAvailability, isFalse);
       expect(unknown.hasAvailableCopies, isFalse);
-    });
-
-    test('isValidIsbn checks prefix and check digit', () {
-      expect(BookItem.isValidIsbn('978-1-119-32091-3'), isTrue);
-      expect(BookItem.isValidIsbn('978-1-119-32091-4'), isFalse); // bad check digit
-      expect(BookItem.isValidIsbn('9791090636071'), isTrue);      // 979 prefix
-      expect(BookItem.isValidIsbn('9771234567003'), isFalse);     // valid EAN, not an ISBN prefix
-      expect(BookItem.isValidIsbn('0-306-40615-2'), isTrue);
-      expect(BookItem.isValidIsbn('0-306-40615-3'), isFalse);
-      expect(BookItem.isValidIsbn('0-8044-2957-x'), isTrue);      // X check digit
-      expect(BookItem.isValidIsbn('OL82563W'), isFalse);
     });
 
     test('formats publicationLabel with and without edition', () {
@@ -58,6 +47,18 @@ void main() {
     test('normalizes ISBN hyphens, spaces, and trailing X', () {
       expect(BookItem.normalizeIsbn('978-1-119-32091-3'), '9781119320913');
       expect(BookItem.normalizeIsbn('013359162x'), '013359162X');
+    });
+
+    test('isValidIsbn checks prefix and check digit', () {
+      expect(BookItem.isValidIsbn('978-1-119-32091-3'), isTrue);
+      expect(BookItem.isValidIsbn('978-1-119-32091-4'), isFalse); // bad check digit
+      expect(BookItem.isValidIsbn('9791090636071'), isTrue); // 979 prefix
+      expect(BookItem.isValidIsbn('9771234567003'), isFalse); // valid EAN, not an ISBN prefix
+      expect(BookItem.isValidIsbn('0-306-40615-2'), isTrue);
+      expect(BookItem.isValidIsbn('0-306-40615-3'), isFalse);
+      expect(BookItem.isValidIsbn('0-8044-2957-x'), isTrue); // X check digit, lowercase input
+      expect(BookItem.isValidIsbn('OL82563W'), isFalse);
+      expect(BookItem.isValidIsbn(''), isFalse);
     });
 
     test('matchesQuery checks title, authors, tags, and normalized ISBN', () {

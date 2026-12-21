@@ -15,6 +15,8 @@ abstract class BookItem with _$BookItem {
     @Default('') String edition,
     required String coverUrl,
     required List<String> subjectTags,
+    // null = the source cannot say (Open Library knows nothing about our
+    // shelves). 0 = we know there are no copies.
     required int? availableReferenceCopies,
   }) = _BookItem;
 
@@ -23,6 +25,9 @@ abstract class BookItem with _$BookItem {
 
   bool get hasKnownAvailability => availableReferenceCopies != null;
 
+  /// False for "zero copies" AND for "unknown". Check [hasKnownAvailability]
+  /// first wherever the difference matters (for example before disabling a
+  /// borrow button).
   bool get hasAvailableCopies => (availableReferenceCopies ?? 0) > 0;
 
   String get authorsLabel =>
@@ -43,10 +48,14 @@ abstract class BookItem with _$BookItem {
   static String normalizeIsbn(String raw) =>
       raw.replaceAll(RegExp(r'[\s-]'), '').trim().toUpperCase();
 
-  /// ISBN-10, or ISBN-13 starting 978/979, with a correct check digit
-  /// (hyphens and spaces ignored).
+  /// True for an ISBN-10, or an ISBN-13 starting 978/979, whose check digit
+  /// is correct (hyphens and spaces are ignored).
+  ///
+  /// An ISBN is the key study notes are saved under, so the shape alone is
+  /// not enough.
   static bool isValidIsbn(String raw) {
     final isbn = normalizeIsbn(raw);
+
     if (RegExp(r'^(?:978|979)\d{10}$').hasMatch(isbn)) {
       var sum = 0;
       for (var i = 0; i < 13; i++) {
@@ -54,6 +63,7 @@ abstract class BookItem with _$BookItem {
       }
       return sum % 10 == 0;
     }
+
     if (RegExp(r'^\d{9}[\dX]$').hasMatch(isbn)) {
       var sum = 0;
       for (var i = 0; i < 10; i++) {
@@ -62,6 +72,7 @@ abstract class BookItem with _$BookItem {
       }
       return sum % 11 == 0;
     }
+
     return false;
   }
 
