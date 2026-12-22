@@ -49,10 +49,15 @@ void main() {
   group('searchBooks', () {
     test('sends the query, a limit, a field list and a User-Agent', () async {
       late http.Request seen;
-      final repo = repoFor(MockClient((request) async {
-        seen = request;
-        return jsonResponse({'numFound': 1, 'docs': [doc()]});
-      }));
+      final repo = repoFor(
+        MockClient((request) async {
+          seen = request;
+          return jsonResponse({
+            'numFound': 1,
+            'docs': [doc()],
+          });
+        }),
+      );
 
       final books = await repo.searchBooks('  tanenbaum ');
 
@@ -67,10 +72,12 @@ void main() {
 
     test('an empty query searches the default query', () async {
       late http.Request seen;
-      final repo = repoFor(MockClient((request) async {
-        seen = request;
-        return jsonResponse({'docs': <Object>[]});
-      }));
+      final repo = repoFor(
+        MockClient((request) async {
+          seen = request;
+          return jsonResponse({'docs': <Object>[]});
+        }),
+      );
 
       await repo.searchBooks('   ');
 
@@ -78,17 +85,25 @@ void main() {
     });
 
     test('no results is an empty list, not an error', () async {
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse({'numFound': 0, 'docs': <Object>[]}),
-      ));
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({'numFound': 0, 'docs': <Object>[]}),
+        ),
+      );
 
       expect(await repo.searchBooks('zzzz'), isEmpty);
     });
 
     test('non-ASCII text survives decoding', () async {
-      final repo = repoFor(MockClient((_) async => jsonResponse({
-            'docs': [doc(authors: ['Gagné', 'ኢትዮጵያ'])],
-          })));
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({
+            'docs': [
+              doc(authors: ['Gagné', 'ኢትዮጵያ']),
+            ],
+          }),
+        ),
+      );
 
       final books = await repo.searchBooks('x');
 
@@ -96,39 +111,59 @@ void main() {
     });
 
     test('a record with a bad title is skipped, the rest are kept', () async {
-      final repo = repoFor(MockClient((_) async => jsonResponse({
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({
             'docs': [doc(title: ''), doc(title: 'Good one')],
-          })));
+          }),
+        ),
+      );
 
       expect((await repo.searchBooks('x')).map((b) => b.title), ['Good one']);
     });
 
-    test('a record with a title but no valid ISBN is skipped, not an error',
-        () async {
-      final repo = repoFor(MockClient((_) async => jsonResponse({
-            'docs': [
-              doc(isbns: const []),
-              doc(title: 'Bad check digit', isbns: const ['9781119320914']),
-              doc(title: 'Has ISBN'),
-            ],
-          })));
+    test(
+      'a record with a title but no valid ISBN is skipped, not an error',
+      () async {
+        final repo = repoFor(
+          MockClient(
+            (_) async => jsonResponse({
+              'docs': [
+                doc(isbns: const []),
+                doc(title: 'Bad check digit', isbns: const ['9781119320914']),
+                doc(title: 'Has ISBN'),
+              ],
+            }),
+          ),
+        );
 
-      expect((await repo.searchBooks('x')).map((b) => b.title), ['Has ISBN']);
-    });
+        expect((await repo.searchBooks('x')).map((b) => b.title), ['Has ISBN']);
+      },
+    );
 
-    test('titled records that all lack a valid ISBN give an empty list',
-        () async {
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse({'docs': [doc(isbns: const [])]}),
-      ));
+    test(
+      'titled records that all lack a valid ISBN give an empty list',
+      () async {
+        final repo = repoFor(
+          MockClient(
+            (_) async => jsonResponse({
+              'docs': [doc(isbns: const [])],
+            }),
+          ),
+        );
 
-      expect(await repo.searchBooks('x'), isEmpty);
-    });
+        expect(await repo.searchBooks('x'), isEmpty);
+      },
+    );
 
     test('a response where no record has a title is malformed', () async {
-      final repo = repoFor(MockClient((_) async => jsonResponse({
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({
             'docs': [doc(title: ''), doc(title: ' ')],
-          })));
+          }),
+        ),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -138,73 +173,105 @@ void main() {
   });
 
   group('searchBooks failures', () {
-    test('429 becomes a rate-limit error with Retry-After in seconds',
-        () async {
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse({}, status: 429, headers: {'retry-after': '5'}),
-      ));
-
-      await expectLater(
-        repo.searchBooks('x'),
-        throwsA(
-          isA<BookCatalogRateLimitException>().having(
-            (e) => e.retryAfter,
-            'retryAfter',
-            const Duration(seconds: 5),
+    test(
+      '429 becomes a rate-limit error with Retry-After in seconds',
+      () async {
+        final repo = repoFor(
+          MockClient(
+            (_) async =>
+                jsonResponse({}, status: 429, headers: {'retry-after': '5'}),
           ),
-        ),
-      );
-    });
+        );
 
-    test('429 with an HTTP-date Retry-After reports rate limiting, no delay',
-        () async {
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse(
-          {},
-          status: 429,
-          headers: {'retry-after': 'Fri, 01 Jan 2100 00:00:00 GMT'},
-        ),
-      ));
+        await expectLater(
+          repo.searchBooks('x'),
+          throwsA(
+            isA<BookCatalogRateLimitException>().having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              const Duration(seconds: 5),
+            ),
+          ),
+        );
+      },
+    );
 
-      await expectLater(
-        repo.searchBooks('x'),
-        throwsA(
-          isA<BookCatalogRateLimitException>()
-              .having((e) => e.retryAfter, 'retryAfter', isNull),
-        ),
-      );
-    });
+    test(
+      '429 with an HTTP-date Retry-After reports rate limiting, no delay',
+      () async {
+        final repo = repoFor(
+          MockClient(
+            (_) async => jsonResponse(
+              {},
+              status: 429,
+              headers: {'retry-after': 'Fri, 01 Jan 2100 00:00:00 GMT'},
+            ),
+          ),
+        );
 
-    test('429 with an unreadable Retry-After still reports rate limiting',
-        () async {
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse({}, status: 429, headers: {'retry-after': 'soon'}),
-      ));
+        await expectLater(
+          repo.searchBooks('x'),
+          throwsA(
+            isA<BookCatalogRateLimitException>().having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              isNull,
+            ),
+          ),
+        );
+      },
+    );
 
-      await expectLater(
-        repo.searchBooks('x'),
-        throwsA(
-          isA<BookCatalogRateLimitException>()
-              .having((e) => e.retryAfter, 'retryAfter', isNull),
-        ),
-      );
-    });
+    test(
+      '429 with an unreadable Retry-After still reports rate limiting',
+      () async {
+        final repo = repoFor(
+          MockClient(
+            (_) async =>
+                jsonResponse({}, status: 429, headers: {'retry-after': 'soon'}),
+          ),
+        );
+
+        await expectLater(
+          repo.searchBooks('x'),
+          throwsA(
+            isA<BookCatalogRateLimitException>().having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              isNull,
+            ),
+          ),
+        );
+      },
+    );
 
     test('500 is a retryable server error, 400 is not', () async {
-      final failing500 =
-          repoFor(MockClient((_) async => jsonResponse({}, status: 500)));
-      final failing400 =
-          repoFor(MockClient((_) async => jsonResponse({}, status: 400)));
+      final failing500 = repoFor(
+        MockClient((_) async => jsonResponse({}, status: 500)),
+      );
+      final failing400 = repoFor(
+        MockClient((_) async => jsonResponse({}, status: 400)),
+      );
 
       await expectLater(
         failing500.searchBooks('x'),
-        throwsA(isA<BookCatalogServerException>()
-            .having((e) => e.canRetry, 'canRetry', isTrue)),
+        throwsA(
+          isA<BookCatalogServerException>().having(
+            (e) => e.canRetry,
+            'canRetry',
+            isTrue,
+          ),
+        ),
       );
       await expectLater(
         failing400.searchBooks('x'),
-        throwsA(isA<BookCatalogServerException>()
-            .having((e) => e.canRetry, 'canRetry', isFalse)),
+        throwsA(
+          isA<BookCatalogServerException>().having(
+            (e) => e.canRetry,
+            'canRetry',
+            isFalse,
+          ),
+        ),
       );
     });
 
@@ -221,9 +288,9 @@ void main() {
     });
 
     test('a client exception becomes a network error', () async {
-      final repo = repoFor(MockClient(
-        (_) async => throw http.ClientException('connection reset'),
-      ));
+      final repo = repoFor(
+        MockClient((_) async => throw http.ClientException('connection reset')),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -232,9 +299,9 @@ void main() {
     });
 
     test('a socket-level failure becomes a network error', () async {
-      final repo = repoFor(MockClient(
-        (_) async => throw const SocketException('down'),
-      ));
+      final repo = repoFor(
+        MockClient((_) async => throw const SocketException('down')),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -243,9 +310,9 @@ void main() {
     });
 
     test('a TLS failure becomes a network error', () async {
-      final repo = repoFor(MockClient(
-        (_) async => throw HandshakeException('bad certificate'),
-      ));
+      final repo = repoFor(
+        MockClient((_) async => throw HandshakeException('bad certificate')),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -254,8 +321,9 @@ void main() {
     });
 
     test('text that is not JSON is malformed', () async {
-      final repo =
-          repoFor(MockClient((_) async => http.Response('{bad json', 200)));
+      final repo = repoFor(
+        MockClient((_) async => http.Response('{bad json', 200)),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -273,8 +341,9 @@ void main() {
     });
 
     test('"docs" that is not a list is malformed', () async {
-      final repo =
-          repoFor(MockClient((_) async => jsonResponse({'docs': 'nope'})));
+      final repo = repoFor(
+        MockClient((_) async => jsonResponse({'docs': 'nope'})),
+      );
 
       await expectLater(
         repo.searchBooks('x'),
@@ -286,10 +355,14 @@ void main() {
   group('getBookByIsbn', () {
     test('normalises hyphens and asks for that ISBN', () async {
       late http.Request seen;
-      final repo = repoFor(MockClient((request) async {
-        seen = request;
-        return jsonResponse({'docs': [doc()]});
-      }));
+      final repo = repoFor(
+        MockClient((request) async {
+          seen = request;
+          return jsonResponse({
+            'docs': [doc()],
+          });
+        }),
+      );
 
       final book = await repo.getBookByIsbn('978-1-119-32091-3');
 
@@ -301,9 +374,13 @@ void main() {
     test('a fresh repository instance can look up an ISBN', () async {
       // A unit test of the lookup only. The restart scenario (note saved,
       // app restarted, book reopened) is study_note_reopen_by_isbn_test.dart.
-      final repo = repoFor(MockClient(
-        (_) async => jsonResponse({'docs': [doc()]}),
-      ));
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({
+            'docs': [doc()],
+          }),
+        ),
+      );
 
       expect(
         (await repo.getBookByIsbn('9781119320913'))?.title,
@@ -312,17 +389,34 @@ void main() {
     });
 
     test('no match is null, not an error', () async {
-      final repo =
-          repoFor(MockClient((_) async => jsonResponse({'docs': <Object>[]})));
+      final repo = repoFor(
+        MockClient((_) async => jsonResponse({'docs': <Object>[]})),
+      );
 
       expect(await repo.getBookByIsbn('9781119320913'), isNull);
     });
+    test('does not return a book with a different ISBN', () async {
+      final repo = repoFor(
+        MockClient(
+          (_) async => jsonResponse({
+            'docs': [
+              doc(title: 'Different Book', isbns: ['9780306406157']),
+            ],
+          }),
+        ),
+      );
 
+      final book = await repo.getBookByIsbn('9781119320913');
+
+      expect(book, isNull);
+    });
     test('404 is null, but 500 is an error', () async {
-      final notFound =
-          repoFor(MockClient((_) async => jsonResponse({}, status: 404)));
-      final broken =
-          repoFor(MockClient((_) async => jsonResponse({}, status: 500)));
+      final notFound = repoFor(
+        MockClient((_) async => jsonResponse({}, status: 404)),
+      );
+      final broken = repoFor(
+        MockClient((_) async => jsonResponse({}, status: 500)),
+      );
 
       expect(await notFound.getBookByIsbn('9781119320913'), isNull);
       await expectLater(
@@ -331,18 +425,25 @@ void main() {
       );
     });
 
-    test('input that is not a valid ISBN is null without calling the server',
-        () async {
-      var requests = 0;
-      final repo = repoFor(MockClient((_) async {
-        requests++;
-        return jsonResponse({'docs': <Object>[]});
-      }));
+    test(
+      'input that is not a valid ISBN is null without calling the server',
+      () async {
+        var requests = 0;
+        final repo = repoFor(
+          MockClient((_) async {
+            requests++;
+            return jsonResponse({'docs': <Object>[]});
+          }),
+        );
 
-      expect(await repo.getBookByIsbn('OL999W'), isNull); // a work key
-      expect(await repo.getBookByIsbn('9781119320914'), isNull); // bad check digit
-      expect(await repo.getBookByIsbn('  - '), isNull); // blank
-      expect(requests, 0);
-    });
+        expect(await repo.getBookByIsbn('OL999W'), isNull); // a work key
+        expect(
+          await repo.getBookByIsbn('9781119320914'),
+          isNull,
+        ); // bad check digit
+        expect(await repo.getBookByIsbn('  - '), isNull); // blank
+        expect(requests, 0);
+      },
+    );
   });
 }
