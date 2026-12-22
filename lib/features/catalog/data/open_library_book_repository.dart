@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../domain/book_catalog_exception.dart';
 import '../domain/book_item.dart';
 import '../domain/book_repository.dart';
+import '../domain/campus_holdings.dart';
 import 'dto/open_library_book_dto.dart';
 
 /// [BookRepository] backed by the Open Library REST API.
@@ -22,6 +23,7 @@ class OpenLibraryBookRepository implements BookRepository {
     this.timeout = const Duration(seconds: 10),
     this.limit = 20,
     this.defaultQuery = 'operating systems',
+    this.holdings,
   })  : _client = client,
         _userAgent = userAgent,
         _baseUri = baseUri ?? Uri.https('openlibrary.org');
@@ -43,6 +45,8 @@ class OpenLibraryBookRepository implements BookRepository {
   static const String _searchFields =
       'title,author_name,first_publish_year,isbn,cover_i,subject';
 
+  final CampusHoldings? holdings;
+
   @override
   Future<List<BookItem>> searchBooks(String query) {
     final trimmed = query.trim();
@@ -63,7 +67,9 @@ class OpenLibraryBookRepository implements BookRepository {
 
       final books = <BookItem>[];
       for (final doc in response.docs) {
-        final book = doc.toDomain();
+        final book = doc.toDomain(
+          availableCopies: holdings?.copiesFor(doc.normalizedIsbns),
+        );
         if (book != null) books.add(book);
       }
       return List<BookItem>.unmodifiable(books);
@@ -80,7 +86,11 @@ class OpenLibraryBookRepository implements BookRepository {
         final json = await _getJson(_searchUri(_isbnLookup(normalized)));
         final response = OpenLibrarySearchResponseDto.fromJson(json);
         if (response.docs.isEmpty) return null;
-        return response.docs.first.toDomain(preferredIsbn: normalized);
+        final first = response.docs.first;
+        return first.toDomain(
+          preferredIsbn: normalized,
+          availableCopies: holdings?.copiesFor(first.normalizedIsbns),
+        );
       } on BookCatalogServerException catch (e) {
         if (e.statusCode == 404) return null; // "no such book" is not a failure
         rethrow;
@@ -88,8 +98,6 @@ class OpenLibraryBookRepository implements BookRepository {
     });
   }
 
-  /// UNVERIFIED against the live API: compare `isbn=` with `q=isbn:` using
-  /// curl (plan task 1.3) and change only this method if needed.
   static Map<String, String> _isbnLookup(String isbn) =>
       {'isbn': isbn, 'limit': '1'};
 

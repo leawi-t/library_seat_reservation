@@ -51,7 +51,10 @@ class OpenLibraryBookDto {
       // list. Only the one chosen ISBN is stored in the BookItem.
       isbns: _asStringList(json['isbn']),
       coverId: _asInt(json['cover_i']),
-      subjects: _asStringList(json['subject'], maxItems: 4),
+      // Capped only to bound memory. The four tags we keep are chosen in
+      // toDomain, AFTER removing other-language headings. Capping at four
+      // here would keep the first four of whatever language they are in.
+      subjects: _asStringList(json['subject'], maxItems: 60),
     );
   }
 
@@ -62,14 +65,26 @@ class OpenLibraryBookDto {
   final int? coverId;
   final List<String> subjects;
 
+  /// Every ISBN of this record, normalised, valid, without duplicates.
+  List<String> get normalizedIsbns {
+    final valid = <String>[];
+    for (final raw in isbns) {
+      final normalized = BookItem.normalizeIsbn(raw);
+      if (BookItem.isValidIsbn(normalized) && !valid.contains(normalized)) {
+        valid.add(normalized);
+      }
+    }
+    return valid;
+  }
+
   /// `null` when the record has no title or no valid ISBN. Such a record
   /// could not be reopened later (study notes and the detail route look books
-  /// up by ISBN), so it is not shown at all. This is a product rule, see
-  /// DECISIONS.md D1.
+  /// up by ISBN), so it is not shown at all. See DECISIONS.md D1.
   ///
-  /// Open Library knows nothing about our shelves, so availability stays
-  /// `null` (unknown) instead of a made-up number.
-  BookItem? toDomain({String? preferredIsbn}) {
+  /// [availableCopies] comes from the campus holdings list, if the library
+  /// lists this book. Open Library itself knows nothing about our shelves, so
+  /// without it availability stays `null` (unknown).
+  BookItem? toDomain({String? preferredIsbn, int? availableCopies}) {
     final isbn = _pickIsbn(preferredIsbn);
     if (title.isEmpty || isbn == null) return null;
     return BookItem(
@@ -80,19 +95,13 @@ class OpenLibraryBookDto {
       coverUrl: coverId == null
           ? ''
           : 'https://covers.openlibrary.org/b/id/$coverId-M.jpg',
-      subjectTags: subjects,
-      availableReferenceCopies: null,
+      subjectTags: _englishSubjects(subjects).take(4).toList(),
+      availableReferenceCopies: availableCopies,
     );
   }
 
   String? _pickIsbn(String? preferredIsbn) {
-    final valid = <String>[];
-    for (final raw in isbns) {
-      final normalized = BookItem.normalizeIsbn(raw);
-      if (BookItem.isValidIsbn(normalized) && !valid.contains(normalized)) {
-        valid.add(normalized);
-      }
-    }
+    final valid = normalizedIsbns;
     if (valid.isEmpty) return null;
 
     if (preferredIsbn != null) {
@@ -104,6 +113,42 @@ class OpenLibraryBookDto {
     }
     return valid.first;
   }
+}
+
+/// Open Library merges the subject headings of every language edition of a
+/// work into one list ("Operating systems (Computers)", "Entwurf",
+/// "Systeme exploitation", "Betriebssystem", ...) and no field says which
+/// heading is in which language. So this is a HEURISTIC, not language
+/// detection: a heading is dropped if it contains a non-ASCII character
+/// (accents, Cyrillic, Amharic, CJK) or a word from the list below.
+///
+/// Known limits: a foreign heading in plain ASCII whose words are not listed
+/// gets through, and an English heading containing a listed word is dropped.
+/// Extend the list from what you see in test/fixtures/open_library_search.json.
+const Set<String> _nonEnglishSubjectWords = {
+  // German
+  'entwurf', 'betriebssystem', 'betriebssysteme', 'systeme',
+  'programmierung', 'und', 'der', 'die', 'das',
+  // French
+  'exploitation', 'systemes', 'et', 'les', 'des', 'du',
+  // Spanish, Portuguese, Italian
+  'sistemas', 'sistema', 'operativos', 'operativo', 'operativi', 'sistemi',
+  'programacion', 'los', 'las', 'del', 'para',
+};
+
+final RegExp _asciiOnly = RegExp(r'^[\x00-\x7F]+$');
+final RegExp _notLetters = RegExp(r'[^a-z]+');
+
+List<String> _englishSubjects(List<String> subjects) {
+  final seen = <String>{};
+  final result = <String>[];
+  for (final subject in subjects) {
+    if (!_asciiOnly.hasMatch(subject)) continue;
+    final words = subject.toLowerCase().split(_notLetters);
+    if (words.any(_nonEnglishSubjectWords.contains)) continue;
+    if (seen.add(subject.toLowerCase())) result.add(subject);
+  }
+  return result;
 }
 
 String _asString(Object? value) => value is String ? value.trim() : '';
