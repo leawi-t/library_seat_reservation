@@ -1,50 +1,65 @@
-# Milestone 1 — LibSpace
+# Milestone 2 — LibSpace
 
 ## What is done and what is not
 
 ### Done
-- **Feature-first architecture:** Organized the codebase under `lib/core/` (`router`, `theme`, `widgets`) and `lib/features/{seats,catalog,scanner,reservations}/{domain,data,presentation}`.
-- **Screens & navigation:** Implemented all 5 proposed screens (`SeatBrowserScreen`, `SeatDetailScreen`, `BookCatalogScreen`, `ScannerScreen`, and `MyReservationsScreen`) connected via `go_router` using a 4-tab `StatefulShellRoute` bottom navigation bar and parameterized detail routing (`/seats/:seatId`).
-- **State & models:** Defined immutable `@freezed` domain models and Riverpod state providers backed by abstract repository and service interfaces with in-memory implementations.
-- **Automated tests:** Wrote unit and widget tests covering repository operations, filter logic, reservation rollback, and screen rendering/navigation.
+- **Local persistence:** Replaced the in-memory reservation, study-note, and preference stores used by the running app with `shared_preferences` repositories. Reservations, saved study notes, and user preferences survive app restarts; restart, malformed-data, read/write failure, and repository tests were added.
+- **Firebase Authentication and Cloud Firestore:** Added email/password registration, sign-in, sign-out, and auth-state handling through `AuthRepository` / `FirebaseAuthRepository`. Seat data is loaded through `SeatRepository` / `FirestoreSeatRepository`; reserving and releasing a seat update Firestore availability in transactions.
+- **Open Library REST service:** Added `OpenLibraryBookRepository` behind the book-repository interface and connected it to the app. Search and ISBN lookup use the REST API; DTO parsing is defensive, ISBNs are validated, and detail lookup requires an exact normalized ISBN match.
+- **Loading, error, and empty states:** Seat browsing, book catalog/search, book details, and saved reservations display loading and error states with recovery actions, and handle empty or not-found results. Catalog search also has debounce, refresh/retry handling, and protection against stale overlapping requests.
+- **Data-layer and main-flow tests:** Added repository tests using fakes/mocks for local persistence, Firebase, and Open Library. PR #16 added 9 main-story flow tests and 4 accessibility tests; the latest recorded full test run passed 205 tests.
+- **README and first-pass release/accessibility documents:** Updated `README.md` with project setup, Firebase configuration, dependency/code-generation, run, and test instructions. Added `RELEASE.md`, `ACCESSIBILITY.md`, and `PRIVACY.md` with a first-pass release checklist, accessibility findings, and a data-safety table.
+- **Accessibility work:** Automated checks cover Seat Browser and My reservations, including 200% text scaling. The seat-card layout was adjusted for large text. The device/TalkBack audit is still marked pending in `ACCESSIBILITY.md`.
 
-### Not yet done (planned for Milestone 2 & Final)
-- Real local persistence (`shared_preferences`) surviving app restarts.
-- Firebase Authentication and Cloud Firestore integration with emulator and security rule tests.
-- Live Open Library REST API integration for book search and ISBN lookup.
-- Native camera (`mobile_scanner`), local notifications (`flutter_local_notifications`), and Gemini AI API integration.
-- GitHub Actions CI pipeline and `development` / `production` build flavours.
+### Not yet done (planned for Final)
+- Real camera scanning with `mobile_scanner` and actual Android camera-permission handling. `FakeScannerService` still simulates permission states and scan results; manual code entry is available.
+- A production Gemini/AI service. `FakeAiStudyService` still generates simulated study summaries. The in-app Gemini consent wording must be corrected to describe the current fake implementation accurately.
+- Actual local notification scheduling with `flutter_local_notifications`. Reminder preferences are saved, but notifications are not scheduled.
+- A live campus holdings/inventory source. ISBN-to-copy counts still come from `InMemoryCampusHoldings` sample data.
+- Cloud synchronization for reservation history and saved study notes. Those records currently use local `shared_preferences`; Firestore is used for seat availability.
+- Firestore emulator configuration and security-rule tests/verification. No Firestore rules file was found in the repository during this review; these remain outstanding for the final rubric and the project's proposed backend verification.
+- A manual Android TalkBack audit. The current accessibility results are automated widget tests and code-review observations, not a completed physical-device audit.
+- Production preparation: agreed production application ID/name, development and production flavours, emulator/local REST configuration for development, release signing/keystore, launcher branding, and a signed production APK or App Bundle.
+- GitHub Actions CI and a green run on the final tag. Offline behavior, reservation-expiry behavior, account deletion/data-retention procedures, and non-Android platform support also need further verification.
+- The README setup instructions have not yet been independently verified on a clean TA machine. This remains a check before claiming that rubric point in full.
 
 ## Pull requests per member
 
 | Member (GitHub) | Pull requests authored | Pull requests reviewed |
 |---|---|---|
-| Leawi Taddesse (`leawi-t`) | PR #1 (initial architecture & router scaffold), PR #2 (seats domain & repository), PR #4 (seat browser screen & filters) | PR #3 (`reservations` & `seat_detail_screen`), PR #6 (AI_USAGE.md) |
-| Latera (`laterat`) | PR #3 (`reservations` feature & `seat_detail_screen`) | PR #2 (seats domain & repository), PR #4 (seat browser screen & filters) |
-| Nahim (`nahim13`) | PR #5 (`feat: scanner screen (Screen 4) with permission states and manual entry`) | PR #1 (initial architecture & router scaffold), PR #7 (`catalog` feature) |
-| Rame (`Ra58ad`) | PR #7 (`catalog` screen & fake AI helper) | PR #5 (`feat: scanner screen (Screen 4) with permission states and manual entry`) |
+| Leawi Taddesse (`leawi-t`) | PR #8 (move shared clock provider into `lib/core/`), PR #9 (Firebase Authentication and Firestore seat repository) | PR #16 (review feedback on flow/accessibility tests), PR #17 (review feedback on project documentation) |
+| Latera (`laterat`) | PR #14 (exact ISBN lookup validation and regression test), PR #16 (main-story and accessibility coverage), PR #17 (README, privacy, accessibility and release documentation) | PR #12 (Open Library REST; requested the ISBN-match fix and approved after PR #14) |
+| Nahim (`nahim13`) | PR #10 (persistent reservations, study notes and preferences), PR #11 (saved-note snackbar navigation fix), PR #15 (catalog states, error handling, debounce, refresh/retry and cover fixes) | PR #13 (Open Library book catalog states) |
+| Rame (`Ra58ad`) | PR #12 (Open Library REST repository and ISBN-based book identity), PR #13 (catalog presentation states, debounce and stale-result protection; later catalog recovery fixes were consolidated in PR #15) | PR #11 (review comment on the saved-note navigation fix) |
+
+All four members authored at least one merged Milestone 2 PR.
 
 ## Self-score
 
-- **All proposed screens present and navigable (3 / 3):** All five screens from `PROPOSAL.md` (`SeatBrowserScreen`, `SeatDetailScreen`, `BookCatalogScreen`, `ScannerScreen`, and `MyReservationsScreen`) are implemented and reachable through `appRouterProvider` via the 4-tab `MainShell` bottom bar and the parameterized `/seats/:seatId` route.
-- **Feature-first structure; state in providers, not widgets (2 / 2):** Every feature is separated into `domain/`, `data/`, and `presentation/` folders with `@freezed` models and repository interfaces injected through Riverpod providers (`seatsProvider`, `reservationsProvider`, `catalogProvider`, `scannerProvider`), keeping all business logic out of widget `build()` methods.
-- **Tests present; analyzer and tests clean in the pasted output (1 / 1):** More than five unit and widget tests under `test/features/` pass via `flutter test`, and `flutter analyze --fatal-infos` reports zero issues on the tagged commit as shown in the output below.
-- **Repository hygiene: branches, pull requests, readable history (1 / 1):** All changes were developed on descriptive `feat/*` branches and merged into `main` via peer-reviewed pull requests with every member authoring and reviewing at least one PR.
-- **Individual oral check (pending — up to 3 / 3):** All four members have reviewed the shared architecture, router, and cross-feature providers in preparation for the individual lab oral check following the deadline.
+- **Local persistence correct across restarts (2 / 2):** `shared_preferences` repositories persist reservations, saved study notes, and preferences; PR #10 records restart tests that reopen the app data using a fresh container/store.
+- **REST and Firebase sources behind interfaces; error and loading states handled (2 / 2):** `OpenLibraryBookRepository`, `FirebaseAuthRepository`, and `FirestoreSeatRepository` implement repository interfaces, and the data-loading screens provide loading, error/retry, and empty or not-found states.
+- **Data-layer and flow tests passing (2 / 2):** Repository tests cover local persistence, Firebase, and Open Library behavior, while PR #16 records 9 passing main-story flow tests and a 205-test passing full suite.
+- **README setup steps work on a TA's machine (0 / 1 — not yet verified):** The README contains clone, dependency, Firebase configuration, run, code-generation, and test steps, but no clean-machine/TA verification has been recorded yet.
+- **Individual oral check (pending — up to 3 / 3):** The TA's individual Milestone 2 oral checks and scores have not been recorded here; each member should be prepared to trace, locate, and make a small change to code outside their own listed contribution.
 
-## One thing our group will change before Milestone 2
+**Current self-score: 6 / 7 group-deliverable points evidenced; 1 README point remains unverified, and the 3 individual oral points are pending.**
 
-Merge feature pull requests earlier in the week rather than on deadline day so cross-feature integration details (such as moving shared utilities like `clock_provider.dart` into `lib/core/`) are caught and reviewed with plenty of buffer time.
+## One thing our group will change before Final submission
+
+Create smaller, independently testable pull requests earlier in the week and reserve time for cross-feature integration and review. The catalog REST integration and its presentation/recovery work were developed across several related PRs (#12–#15); earlier integration checkpoints, a clean-machine README run, and repeatable CI checks would leave more time to catch interface and regression issues before the final submission.
 
 ## Analyzer and test output
 
 ### `flutter analyze --fatal-infos`
 ```text
-Analyzing library_seat_reservation...
-No issues found! (ran in 9.0s)
+Analyzing library_seat_reservation...                                   
+No issues found! (ran in 13.9s)
 ```
 
-### `flutter test`
+### `flutter test --coverage`
 ```text
-00:09 +51: All tests passed!
+01:34 +205: All tests passed!   
+Coverage: 1915/2199 lines (87.09%)
 ```
+
+
