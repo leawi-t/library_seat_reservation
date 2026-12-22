@@ -148,6 +148,7 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> {
               children: [
                 BookCoverPlaceholder(
                   title: book.title,
+                  coverUrl: book.coverUrl,
                   width: 84,
                   height: 120,
                 ),

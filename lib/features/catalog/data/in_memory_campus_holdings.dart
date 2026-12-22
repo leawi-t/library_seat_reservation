@@ -1,7 +1,7 @@
 import '../domain/book_item.dart';
 import '../domain/campus_holdings.dart';
 
-/// SIMULATED holdings: the library has no API (see DECISIONS.md D2).
+/// SIMULATED holdings: the library has no API.
 class InMemoryCampusHoldings implements CampusHoldings {
   InMemoryCampusHoldings(Map<String, int> copiesByIsbn)
       : _copies = {

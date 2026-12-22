@@ -79,7 +79,7 @@ class OpenLibraryBookDto {
 
   /// `null` when the record has no title or no valid ISBN. Such a record
   /// could not be reopened later (study notes and the detail route look books
-  /// up by ISBN), so it is not shown at all. See DECISIONS.md D1.
+  /// up by ISBN), so it is not shown at all.
   ///
   /// [availableCopies] comes from the campus holdings list, if the library
   /// lists this book. Open Library itself knows nothing about our shelves, so
