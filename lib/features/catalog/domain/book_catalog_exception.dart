@@ -1,9 +1,9 @@
-/// Why a catalog request failed.
-///
-/// The UI chooses the wording for each case
-/// (see `book_catalog_error_view.dart`), so adding a case here makes
-/// every incomplete `switch` fail to compile.
-/// Not meant for students. 
+// Why a catalog request failed.
+//
+// The UI chooses the wording for each case
+// (see `book_catalog_error_view.dart`), so adding a case here makes
+// every incomplete `switch` fail to compile.
+// Not meant for students.
 
 sealed class BookCatalogException implements Exception {
   const BookCatalogException({this.cause});

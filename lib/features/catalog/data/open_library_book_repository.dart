@@ -17,16 +17,14 @@ import 'dto/open_library_book_dto.dart';
 /// header) is untested.
 class OpenLibraryBookRepository implements BookRepository {
   OpenLibraryBookRepository({
-    required http.Client client,
-    required String userAgent,
+    required this._client,
+    required this._userAgent,
     Uri? baseUri,
     this.timeout = const Duration(seconds: 10),
     this.limit = 20,
     this.defaultQuery = 'operating systems',
     this.holdings,
-  })  : _client = client,
-        _userAgent = userAgent,
-        _baseUri = baseUri ?? Uri.https('openlibrary.org');
+  }) : _baseUri = baseUri ?? Uri.https('openlibrary.org');
 
   final http.Client _client;
   final String _userAgent;
@@ -85,11 +83,15 @@ class OpenLibraryBookRepository implements BookRepository {
       try {
         final json = await _getJson(_searchUri(_isbnLookup(normalized)));
         final response = OpenLibrarySearchResponseDto.fromJson(json);
-        if (response.docs.isEmpty) return null;
-        final first = response.docs.first;
-        return first.toDomain(
+        final matchingDoc = response.docs
+            .where((doc) => doc.normalizedIsbns.contains(normalized))
+            .firstOrNull;
+
+        if (matchingDoc == null) return null;
+
+        return matchingDoc.toDomain(
           preferredIsbn: normalized,
-          availableCopies: holdings?.copiesFor(first.normalizedIsbns),
+          availableCopies: holdings?.copiesFor(matchingDoc.normalizedIsbns),
         );
       } on BookCatalogServerException catch (e) {
         if (e.statusCode == 404) return null; // "no such book" is not a failure
@@ -98,19 +100,23 @@ class OpenLibraryBookRepository implements BookRepository {
     });
   }
 
-  static Map<String, String> _isbnLookup(String isbn) =>
-      {'isbn': isbn, 'limit': '1'};
+  static Map<String, String> _isbnLookup(String isbn) => {
+    'isbn': isbn,
+    'limit': '1',
+  };
 
   Uri _searchUri(Map<String, String> params) => _baseUri.replace(
-        path: '/search.json',
-        queryParameters: {...params, 'fields': _searchFields},
-      );
+    path: '/search.json',
+    queryParameters: {...params, 'fields': _searchFields},
+  );
 
   Future<Object?> _getJson(Uri uri) async {
-    final response = await _client.get(
-      uri,
-      headers: {'Accept': 'application/json', 'User-Agent': _userAgent},
-    ).timeout(timeout);
+    final response = await _client
+        .get(
+          uri,
+          headers: {'Accept': 'application/json', 'User-Agent': _userAgent},
+        )
+        .timeout(timeout);
 
     if (response.statusCode == 429) {
       throw BookCatalogRateLimitException(
