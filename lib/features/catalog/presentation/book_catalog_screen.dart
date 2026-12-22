@@ -65,6 +65,14 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
     setState(() {});
   }
 
+  Future<void> _refresh() async {
+    final error = await ref.read(bookCatalogProvider.notifier).refresh();
+    if (error == null || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(bookCatalogErrorMessage(error))));
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(bookSearchQueryProvider);
@@ -111,6 +119,8 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
               ),
               Expanded(
                 child: booksAsync.when(
+                  // Retry and Refresh show the spinner while they wait.
+                  skipLoadingOnRefresh: false,
                   loading: () => const Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -139,7 +149,7 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
     final trimmed = query.trim();
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(bookCatalogProvider.notifier).refresh(),
+      onRefresh: _refresh,
       child: books.isEmpty
           // Scrollable even when empty, so pull-to-refresh still works.
           ? ListView(

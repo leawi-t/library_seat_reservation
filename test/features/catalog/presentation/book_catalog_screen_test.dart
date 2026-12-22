@@ -193,6 +193,59 @@ void main() {
     });
   });
 
+  testWidgets('a failed pull-to-refresh keeps the list and says why',
+      (tester) async {
+    var attempts = 0;
+    final repo = _FakeBookRepository(onSearch: (_) async {
+      attempts++;
+      if (attempts > 1) throw const BookCatalogNetworkException();
+      return InMemoryBookRepository().searchBooks('');
+    });
+
+    await _pumpCatalog(tester, repository: repo);
+    await tester.pumpAndSettle();
+
+    await tester.fling(
+      find.text('Operating System Concepts'),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('Operating System Concepts'), findsOneWidget);
+    expect(
+      find.text(
+        'No connection to the book catalog. Check your internet and try again.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Retry shows the spinner while it waits', (tester) async {
+    var attempts = 0;
+    final answer = Completer<List<BookItem>>();
+    final repo = _FakeBookRepository(onSearch: (_) async {
+      attempts++;
+      if (attempts == 1) throw const BookCatalogNetworkException();
+      return answer.future;
+    });
+
+    await _pumpCatalog(tester, repository: repo);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
+
+    answer.complete(const []);
+    await tester.pumpAndSettle();
+    expect(find.text('No books found.'), findsOneWidget);
+  });
+
   group('empty results', () {
     testWidgets('an empty catalog says so and offers Refresh', (tester) async {
       final repo = _FakeBookRepository(onSearch: (_) async => const []);

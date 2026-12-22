@@ -29,7 +29,7 @@ class BookSearchQueryNotifier extends Notifier<String> {
 /// Riverpod 3 retries a failed provider on its own (up to 10 times, with
 /// growing delays). Here the student decides: there is a Retry button, and
 /// retrying a 429 automatically would hit a service that just asked us to
-/// slow down. See DECISIONS.md D5.
+/// slow down.
 Duration? _noAutomaticRetry(int retryCount, Object error) => null;
 
 final bookCatalogProvider =
@@ -52,21 +52,27 @@ class BookCatalogNotifier extends AsyncNotifier<List<BookItem>> {
     return repository.searchBooks(query);
   }
 
-  /// Pull-to-refresh. Keeps the old list on screen until the new one arrives.
-  Future<void> refresh() async {
+  /// Pull-to-refresh. The old list stays on screen until a new one arrives,
+  /// and also when the request fails.
+  ///
+  /// Returns the error if the request failed, so the screen can report it,
+  /// and null otherwise (including when a newer operation superseded it).
+  Future<Object?> refresh() async {
     final generation = ++_generation;
     final query = ref.read(bookSearchQueryProvider);
     final result = await AsyncValue.guard(
       () => ref.read(bookRepositoryProvider).searchBooks(query),
     );
     // Gone, or superseded by a newer refresh or a rebuild.
-    if (!ref.mounted || generation != _generation) return;
+    if (!ref.mounted || generation != _generation) return null;
+    if (result.hasError) return result.error;
     state = result;
+    return null;
   }
 }
 
 // Not autoDispose: AiStudySummaryScreen reads its `.future`, and a BookItem is
-// small. See DECISIONS.md D4.
+// small.
 final bookDetailProvider = FutureProvider.family<BookItem?, String>(
   (ref, isbn) => ref.watch(bookRepositoryProvider).getBookByIsbn(isbn),
   retry: _noAutomaticRetry,

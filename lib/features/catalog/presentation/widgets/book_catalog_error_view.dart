@@ -19,14 +19,7 @@ class BookCatalogErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = switch (error) {
-      final BookCatalogException e => _copyFor(e),
-      _ => const _ErrorCopy(
-          icon: Icons.error_outline,
-          message: 'Could not load book catalog.',
-          canRetry: true,
-        ),
-    };
+    final copy = _copyForError(error);
 
     return StatusMessageView(
       icon: copy.icon,
@@ -48,6 +41,18 @@ class _ErrorCopy {
   final String message;
   final bool canRetry;
 }
+
+/// The same wording as [BookCatalogErrorView], for places that only need text.
+String bookCatalogErrorMessage(Object error) => _copyForError(error).message;
+
+_ErrorCopy _copyForError(Object error) => switch (error) {
+      final BookCatalogException e => _copyFor(e),
+      _ => const _ErrorCopy(
+          icon: Icons.error_outline,
+          message: 'Could not load book catalog.',
+          canRetry: true,
+        ),
+    };
 
 _ErrorCopy _copyFor(BookCatalogException e) {
   return switch (e) {
