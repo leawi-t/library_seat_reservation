@@ -82,6 +82,7 @@ class SeatBrowserScreen extends ConsumerWidget {
                 }
 
                 final groupedSeats = _groupSeatsByFloor(seats);
+                final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
                 return SingleChildScrollView(
                   padding: const EdgeInsets.all(AppTheme.spacingMd),
@@ -102,9 +103,9 @@ class SeatBrowserScreen extends ConsumerWidget {
                             const SizedBox(height: AppTheme.spacingSm),
                             GridView.extent(
                               maxCrossAxisExtent: 220,
+                              mainAxisExtent: 160 * textScale,
                               mainAxisSpacing: AppTheme.spacingSm,
                               crossAxisSpacing: AppTheme.spacingSm,
-                              childAspectRatio: 1.25,
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               children: entry.value.map((seat) {
@@ -163,7 +164,7 @@ class _SeatCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppTheme.spacingMd),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text(seat.code, style: Theme.of(context).textTheme.titleMedium),
               Text(
