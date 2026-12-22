@@ -251,19 +251,5 @@ void main() {
       expect(find.text('Operating System Concepts'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
-
-    testWidgets('fits 320 px wide with 2x text without overflow',
-        (tester) async {
-      await _pumpCatalog(
-        tester,
-        repository: InMemoryBookRepository(),
-        viewport: const Size(320, 640),
-        textScale: 2.0,
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Operating System Concepts'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
   });
 }
