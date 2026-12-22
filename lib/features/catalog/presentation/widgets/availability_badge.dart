@@ -11,11 +11,27 @@ class AvailabilityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final available = book.hasAvailableCopies;
-    final backgroundColor =
-        available ? const Color(0xFFE3F2E6) : colors.surfaceContainerHighest;
-    final foregroundColor =
-        available ? const Color(0xFF1B5E20) : colors.onSurfaceVariant;
+
+    final (background, foreground, border, icon) = !book.hasKnownAvailability
+        ? (
+            colors.surfaceContainerLow,
+            colors.onSurfaceVariant,
+            colors.outlineVariant,
+            Icons.help_outline,
+          )
+        : book.hasAvailableCopies
+            ? (
+                const Color(0xFFE3F2E6),
+                const Color(0xFF1B5E20),
+                const Color(0xFF66BB6A),
+                Icons.check_circle_outline,
+              )
+            : (
+                colors.surfaceContainerHighest,
+                colors.onSurfaceVariant,
+                colors.outlineVariant,
+                Icons.remove_circle_outline,
+              );
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -23,27 +39,19 @@ class AvailabilityBadge extends StatelessWidget {
         vertical: AppTheme.spacingXs,
       ),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: background,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: available ? const Color(0xFF66BB6A) : colors.outlineVariant,
-        ),
+        border: Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            available
-                ? Icons.check_circle_outline
-                : Icons.remove_circle_outline,
-            size: 14,
-            color: foregroundColor,
-          ),
+          Icon(icon, size: 14, color: foreground),
           const SizedBox(width: AppTheme.spacingXs),
           Text(
             book.availabilityLabel,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: foregroundColor,
+                  color: foreground,
                   fontWeight: FontWeight.w600,
                 ),
           ),

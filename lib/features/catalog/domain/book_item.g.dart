@@ -16,7 +16,7 @@ _BookItem _$BookItemFromJson(Map<String, dynamic> json) => _BookItem(
   subjectTags: (json['subjectTags'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
-  availableReferenceCopies: (json['availableReferenceCopies'] as num).toInt(),
+  availableReferenceCopies: (json['availableReferenceCopies'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$BookItemToJson(_BookItem instance) => <String, dynamic>{

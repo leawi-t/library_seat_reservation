@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookItem {
 
- String get isbn; String get title; List<String> get authors; int get publishYear; String get edition; String get coverUrl; List<String> get subjectTags; int get availableReferenceCopies;
+ String get isbn; String get title; List<String> get authors; int get publishYear; String get edition; String get coverUrl; List<String> get subjectTags; int? get availableReferenceCopies;
 /// Create a copy of BookItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $BookItemCopyWith<$Res>  {
   factory $BookItemCopyWith(BookItem value, $Res Function(BookItem) _then) = _$BookItemCopyWithImpl;
 @useResult
 $Res call({
- String isbn, String title, List<String> authors, int publishYear, String edition, String coverUrl, List<String> subjectTags, int availableReferenceCopies
+ String isbn, String title, List<String> authors, int publishYear, String edition, String coverUrl, List<String> subjectTags, int? availableReferenceCopies
 });
 
 
@@ -71,7 +71,7 @@ class _$BookItemCopyWithImpl<$Res>
 
 /// Create a copy of BookItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isbn = null,Object? title = null,Object? authors = null,Object? publishYear = null,Object? edition = null,Object? coverUrl = null,Object? subjectTags = null,Object? availableReferenceCopies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isbn = null,Object? title = null,Object? authors = null,Object? publishYear = null,Object? edition = null,Object? coverUrl = null,Object? subjectTags = null,Object? availableReferenceCopies = freezed,}) {
   return _then(BookItem(
 isbn: null == isbn ? _self.isbn : isbn // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -80,8 +80,8 @@ as List<String>,publishYear: null == publishYear ? _self.publishYear : publishYe
 as int,edition: null == edition ? _self.edition : edition // ignore: cast_nullable_to_non_nullable
 as String,coverUrl: null == coverUrl ? _self.coverUrl : coverUrl // ignore: cast_nullable_to_non_nullable
 as String,subjectTags: null == subjectTags ? _self.subjectTags : subjectTags // ignore: cast_nullable_to_non_nullable
-as List<String>,availableReferenceCopies: null == availableReferenceCopies ? _self.availableReferenceCopies : availableReferenceCopies // ignore: cast_nullable_to_non_nullable
-as int,
+as List<String>,availableReferenceCopies: freezed == availableReferenceCopies ? _self.availableReferenceCopies : availableReferenceCopies // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int availableReferenceCopies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int? availableReferenceCopies)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookItem() when $default != null:
 return $default(_that.isbn,_that.title,_that.authors,_that.publishYear,_that.edition,_that.coverUrl,_that.subjectTags,_that.availableReferenceCopies);case _:
@@ -187,7 +187,7 @@ return $default(_that.isbn,_that.title,_that.authors,_that.publishYear,_that.edi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int availableReferenceCopies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int? availableReferenceCopies)  $default,) {final _that = this;
 switch (_that) {
 case _BookItem():
 return $default(_that.isbn,_that.title,_that.authors,_that.publishYear,_that.edition,_that.coverUrl,_that.subjectTags,_that.availableReferenceCopies);case _:
@@ -207,7 +207,7 @@ return $default(_that.isbn,_that.title,_that.authors,_that.publishYear,_that.edi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int availableReferenceCopies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String isbn,  String title,  List<String> authors,  int publishYear,  String edition,  String coverUrl,  List<String> subjectTags,  int? availableReferenceCopies)?  $default,) {final _that = this;
 switch (_that) {
 case _BookItem() when $default != null:
 return $default(_that.isbn,_that.title,_that.authors,_that.publishYear,_that.edition,_that.coverUrl,_that.subjectTags,_that.availableReferenceCopies);case _:
@@ -244,7 +244,7 @@ class _BookItem extends BookItem {
   return EqualUnmodifiableListView(_subjectTags);
 }
 
-@override final  int availableReferenceCopies;
+@override final  int? availableReferenceCopies;
 
 /// Create a copy of BookItem
 /// with the given fields replaced by the non-null parameter values.
@@ -281,7 +281,7 @@ abstract mixin class _$BookItemCopyWith<$Res> implements $BookItemCopyWith<$Res>
   factory _$BookItemCopyWith(_BookItem value, $Res Function(_BookItem) _then) = __$BookItemCopyWithImpl;
 @override @useResult
 $Res call({
- String isbn, String title, List<String> authors, int publishYear, String edition, String coverUrl, List<String> subjectTags, int availableReferenceCopies
+ String isbn, String title, List<String> authors, int publishYear, String edition, String coverUrl, List<String> subjectTags, int? availableReferenceCopies
 });
 
 
@@ -298,7 +298,7 @@ class __$BookItemCopyWithImpl<$Res>
 
 /// Create a copy of BookItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isbn = null,Object? title = null,Object? authors = null,Object? publishYear = null,Object? edition = null,Object? coverUrl = null,Object? subjectTags = null,Object? availableReferenceCopies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isbn = null,Object? title = null,Object? authors = null,Object? publishYear = null,Object? edition = null,Object? coverUrl = null,Object? subjectTags = null,Object? availableReferenceCopies = freezed,}) {
   return _then(_BookItem(
 isbn: null == isbn ? _self.isbn : isbn // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -307,8 +307,8 @@ as List<String>,publishYear: null == publishYear ? _self.publishYear : publishYe
 as int,edition: null == edition ? _self.edition : edition // ignore: cast_nullable_to_non_nullable
 as String,coverUrl: null == coverUrl ? _self.coverUrl : coverUrl // ignore: cast_nullable_to_non_nullable
 as String,subjectTags: null == subjectTags ? _self._subjectTags : subjectTags // ignore: cast_nullable_to_non_nullable
-as List<String>,availableReferenceCopies: null == availableReferenceCopies ? _self.availableReferenceCopies : availableReferenceCopies // ignore: cast_nullable_to_non_nullable
-as int,
+as List<String>,availableReferenceCopies: freezed == availableReferenceCopies ? _self.availableReferenceCopies : availableReferenceCopies // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
