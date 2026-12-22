@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/status_message_view.dart';
 import '../domain/book_item.dart';
 import 'catalog_provider.dart';
 import 'widgets/availability_badge.dart';
+import 'widgets/book_catalog_error_view.dart';
 import 'widgets/book_cover_placeholder.dart';
 
 class BookCatalogScreen extends ConsumerStatefulWidget {
@@ -17,7 +21,10 @@ class BookCatalogScreen extends ConsumerStatefulWidget {
 }
 
 class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
+  static const Duration _searchPause = Duration(milliseconds: 350);
+
   late final TextEditingController _searchController;
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -29,20 +36,39 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Searches after a pause in typing, not on every keystroke: each search is
+  /// an HTTP request now.
+  void _onSearchChanged(String value) {
+    // The clear button follows the text box, which changes immediately.
+    setState(() {});
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchPause, () {
+      if (!mounted) return;
+      ref.read(bookSearchQueryProvider.notifier).setQuery(value);
+    });
+  }
+
+  void _onSearchSubmitted(String value) {
+    _searchDebounce?.cancel();
+    ref.read(bookSearchQueryProvider.notifier).setQuery(value);
+  }
+
   void _clearSearch() {
+    _searchDebounce?.cancel();
     _searchController.clear();
     ref.read(bookSearchQueryProvider.notifier).clear();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(bookSearchQueryProvider);
     final booksAsync = ref.watch(bookCatalogProvider);
-    final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -62,13 +88,12 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
                 child: TextField(
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  onChanged: (value) {
-                    ref.read(bookSearchQueryProvider.notifier).setQuery(value);
-                  },
+                  onChanged: _onSearchChanged,
+                  onSubmitted: _onSearchSubmitted,
                   decoration: InputDecoration(
                     hintText: 'Search books, authors, or ISBN',
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: query.isEmpty
+                    suffixIcon: _searchController.text.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'Clear search',
@@ -87,88 +112,20 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
               Expanded(
                 child: booksAsync.when(
                   loading: () => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  error: (error, stackTrace) => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppTheme.spacingMd),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('Could not load book catalog.'),
-                          const SizedBox(height: AppTheme.spacingSm),
-                          FilledButton(
-                            onPressed: () => ref.invalidate(bookCatalogProvider),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: AppTheme.spacingSm),
+                        Text('Loading books...'),
+                      ],
                     ),
                   ),
-                  data: (books) {
-                    if (books.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spacingLg),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.menu_book_outlined,
-                                size: 40,
-                                color: colors.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: AppTheme.spacingSm),
-                              Text(
-                                query.trim().isEmpty
-                                    ? 'No books in the catalog yet.'
-                                    : 'No books match "${query.trim()}".',
-                                textAlign: TextAlign.center,
-                                style: textTheme.titleMedium,
-                              ),
-                              if (query.trim().isNotEmpty) ...[
-                                const SizedBox(height: AppTheme.spacingMd),
-                                OutlinedButton(
-                                  onPressed: _clearSearch,
-                                  child: const Text('Clear search'),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      padding: const EdgeInsets.all(AppTheme.spacingMd),
-                      itemCount: books.length + 1,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppTheme.spacingSm + 4),
-                      itemBuilder: (context, index) {
-                        if (index == books.length) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppTheme.spacingSm,
-                            ),
-                            child: Text(
-                              'In-memory catalog · offline ready',
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          );
-                        }
-                        return _BookListCard(
-                          book: books[index],
-                          onTap: () => context.go(
-                            AppRoutes.bookDetail(books[index].isbn),
-                          ),
-                        );
-                      },
-                    );
-                  },
+                  error: (error, stackTrace) => BookCatalogErrorView(
+                    error: error,
+                    onRetry: () => ref.invalidate(bookCatalogProvider),
+                  ),
+                  data: (books) => _buildBooks(books, query),
                 ),
               ),
             ],
@@ -177,13 +134,47 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
       ),
     );
   }
+
+  Widget _buildBooks(List<BookItem> books, String query) {
+    final trimmed = query.trim();
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(bookCatalogProvider.notifier).refresh(),
+      child: books.isEmpty
+          // Scrollable even when empty, so pull-to-refresh still works.
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                const SizedBox(height: 64),
+                StatusMessageView(
+                  icon: Icons.menu_book_outlined,
+                  message: trimmed.isEmpty
+                      ? 'No books found.'
+                      : 'No books match "$trimmed".',
+                  actionLabel: trimmed.isEmpty ? 'Refresh' : 'Clear search',
+                  onAction: trimmed.isEmpty
+                      ? () => ref.invalidate(bookCatalogProvider)
+                      : _clearSearch,
+                ),
+              ],
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppTheme.spacingMd),
+              itemCount: books.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppTheme.spacingSm + 4),
+              itemBuilder: (context, index) => _BookListCard(
+                book: books[index],
+                onTap: () => context.go(AppRoutes.bookDetail(books[index].isbn)),
+              ),
+            ),
+    );
+  }
 }
 
 class _BookListCard extends StatelessWidget {
-  const _BookListCard({
-    required this.book,
-    required this.onTap,
-  });
+  const _BookListCard({required this.book, required this.onTap});
 
   final BookItem book;
   final VoidCallback onTap;
@@ -202,7 +193,7 @@ class _BookListCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCoverPlaceholder(title: book.title),
+              BookCoverPlaceholder(title: book.title, coverUrl: book.coverUrl),
               const SizedBox(width: AppTheme.spacingMd),
               Expanded(
                 child: Column(
