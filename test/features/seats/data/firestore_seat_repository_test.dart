@@ -78,5 +78,12 @@ void main() {
         throwsStateError,
       );
     });
+
+    test('releaseSeat throws StateError when seat does not exist', () async {
+      await expectLater(
+        () => repository.releaseSeat('unknown'),
+        throwsStateError,
+      );
+    });
   });
 }

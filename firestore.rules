@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all access by default unless explicitly permitted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Library seats: anyone can browse availability; only signed-in users can
+    // toggle availability/reservation link, and clients cannot create/delete seats.
+    match /seats/{seatId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['isAvailable', 'currentReservationId'])
+        && request.resource.data.isAvailable is bool;
+    }
+
+    // Reservations: strictly owner-only (uid must match userId).
+    match /reservations/{reservationId} {
+      allow read, update, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Saved study notes: strictly owner-only (uid must match userId).
+    match /studyNotes/{noteId} {
+      allow read, update, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
