@@ -10,8 +10,8 @@ final bookRepositoryProvider = Provider<BookRepository>((ref) {
 
 final bookSearchQueryProvider =
     NotifierProvider<BookSearchQueryNotifier, String>(
-  BookSearchQueryNotifier.new,
-);
+      BookSearchQueryNotifier.new,
+    );
 
 class BookSearchQueryNotifier extends Notifier<String> {
   @override
@@ -34,9 +34,9 @@ Duration? _noAutomaticRetry(int retryCount, Object error) => null;
 
 final bookCatalogProvider =
     AsyncNotifierProvider<BookCatalogNotifier, List<BookItem>>(
-  BookCatalogNotifier.new,
-  retry: _noAutomaticRetry,
-);
+      BookCatalogNotifier.new,
+      retry: _noAutomaticRetry,
+    );
 
 class BookCatalogNotifier extends AsyncNotifier<List<BookItem>> {
   /// Numbers the operations that may write [state]. A rebuild (new query,

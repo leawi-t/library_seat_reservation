@@ -19,53 +19,51 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final campusHoldings = InMemoryCampusHoldings({
-  // Existing operating systems holdings
-  '9781119320913': 2,
-  '9780133591620': 3,
-  '9780134670959': 2,
-  '9780596005658': 1,
-  '9780672329463': 2,
-  '9781593272203': 3,
-  '9780134092669': 4,
+    // Existing operating systems holdings
+    '9781119320913': 2,
+    '9780133591620': 3,
+    '9780134670959': 2,
+    '9780596005658': 1,
+    '9780672329463': 2,
+    '9781593272203': 3,
+    '9780134092669': 4,
 
-  // Computer science and software engineering
-  '9780132350884': 2,
-  '9780135957059': 2,
-  '9781718502703': 4,
-  '9781593279509': 2,
+    // Computer science and software engineering
+    '9780132350884': 2,
+    '9780135957059': 2,
+    '9781718502703': 4,
+    '9781593279509': 2,
 
-  // Algorithms, networking and data systems
-  '9780262046305': 3,
-  '9780136681557': 3,
-  '9781449373320': 2,
+    // Algorithms, networking and data systems
+    '9780262046305': 3,
+    '9780136681557': 3,
+    '9781449373320': 2,
 
-  // Mathematics
-  '9781259676512': 4,
-  '9781285741550': 3,
+    // Mathematics
+    '9781259676512': 4,
+    '9781285741550': 3,
 
-  // Natural sciences
-  '9780134414232': 2,
-  '9780135188743': 3,
-  '9780553380163': 2,
+    // Natural sciences
+    '9780134414232': 2,
+    '9780135188743': 3,
+    '9780553380163': 2,
 
-  // Business and economics
-  '9780357722718': 4,
-  '9780134725987': 2,
-  '9780133856460': 2,
+    // Business and economics
+    '9780357722718': 4,
+    '9780134725987': 2,
+    '9780133856460': 2,
 
-  // Psychology
-  '9781319015893': 3,
-  '9780374533557': 2,
+    // Psychology
+    '9781319015893': 3,
+    '9780374533557': 2,
 
-  // African literature and history
-  '9780385474542': 3,
-  '9780316548182': 1,
-});
+    // African literature and history
+    '9780385474542': 3,
+    '9780316548182': 1,
+  });
 
   // Open the preference store once, before the first frame, so the
   // repositories below can read synchronously from its in-memory cache.

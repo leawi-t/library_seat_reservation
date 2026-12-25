@@ -44,8 +44,9 @@ class SeatMapPlaceholder extends StatelessWidget {
                     Icon(Icons.power, color: colors.onSurfaceVariant),
                     Text(
                       'wall outlet',
-                      style: textTheme.labelSmall
-                          ?.copyWith(color: colors.onSurfaceVariant),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),

@@ -37,9 +37,8 @@ class StudyNoteDetailScreen extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
     await ref.read(studyNotesProvider.notifier).deleteNote(noteId);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Study note deleted')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Study note deleted')));
     context.go(AppRoutes.reservations);
   }
 
@@ -118,7 +117,9 @@ class _StudyNoteBody extends StatelessWidget {
           children: [
             Text(
               note.bookTitle,
-              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+              style: textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: AppTheme.spacingXs),
             Text(

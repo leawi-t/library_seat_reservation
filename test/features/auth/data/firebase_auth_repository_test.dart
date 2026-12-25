@@ -24,29 +24,28 @@ void main() {
       expect(repository.currentUser?.uid, 'user-123');
     });
 
-    test('registerWithEmailAndPassword creates user and sets displayName',
-        () async {
-      final mockAuth = MockFirebaseAuth();
-      final repository = FirebaseAuthRepository(firebaseAuth: mockAuth);
+    test(
+      'registerWithEmailAndPassword creates user and sets displayName',
+      () async {
+        final mockAuth = MockFirebaseAuth();
+        final repository = FirebaseAuthRepository(firebaseAuth: mockAuth);
 
-      final user = await repository.registerWithEmailAndPassword(
-        email: 'newstudent@aau.edu.et',
-        password: 'password123',
-        displayName: 'New Student',
-      );
+        final user = await repository.registerWithEmailAndPassword(
+          email: 'newstudent@aau.edu.et',
+          password: 'password123',
+          displayName: 'New Student',
+        );
 
-      expect(user.email, 'newstudent@aau.edu.et');
-      expect(user.displayName, 'New Student');
-      expect(repository.currentUser, isNotNull);
-    });
+        expect(user.email, 'newstudent@aau.edu.et');
+        expect(user.displayName, 'New Student');
+        expect(repository.currentUser, isNotNull);
+      },
+    );
 
     test('signOut clears currentUser and emits null', () async {
       final mockAuth = MockFirebaseAuth(
         signedIn: true,
-        mockUser: MockUser(
-          uid: 'user-123',
-          email: 'student@aau.edu.et',
-        ),
+        mockUser: MockUser(uid: 'user-123', email: 'student@aau.edu.et'),
       );
       final repository = FirebaseAuthRepository(firebaseAuth: mockAuth);
 

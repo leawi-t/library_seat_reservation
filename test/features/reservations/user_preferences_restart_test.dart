@@ -30,8 +30,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  test('choices made in one run are the starting values of the next',
-      () async {
+  test('choices made in one run are the starting values of the next', () async {
     final firstRun = appRun(prefs);
     firstRun.read(userPreferencesProvider.notifier)
       ..setAiConsent(true)
@@ -44,10 +43,7 @@ void main() {
 
     expect(
       secondRun.read(userPreferencesProvider),
-      const UserPreferences(
-        hasGrantedAiConsent: true,
-        reminderLeadMinutes: 30,
-      ),
+      const UserPreferences(hasGrantedAiConsent: true, reminderLeadMinutes: 30),
     );
   });
 
@@ -67,35 +63,37 @@ void main() {
     expect(container.read(userPreferencesProvider).hasGrantedAiConsent, isTrue);
   });
 
-  testWidgets('the preferences section shows the saved choices after a restart',
-      (tester) async {
-    await SharedPrefsUserPreferencesStore(prefs).save(
-      const UserPreferences(
-        hasGrantedAiConsent: true,
-        reminderLeadMinutes: 30,
-      ),
-    );
-    final afterRestart = await simulateRestart(prefs);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          userPreferencesStoreProvider.overrideWithValue(
-            SharedPrefsUserPreferencesStore(afterRestart),
-          ),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: const Scaffold(body: ReservationPreferencesSection()),
+  testWidgets(
+    'the preferences section shows the saved choices after a restart',
+    (tester) async {
+      await SharedPrefsUserPreferencesStore(prefs).save(
+        const UserPreferences(
+          hasGrantedAiConsent: true,
+          reminderLeadMinutes: 30,
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      final afterRestart = await simulateRestart(prefs);
 
-    expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-      isTrue,
-    );
-    expect(find.text('30 min'), findsOneWidget);
-  });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            userPreferencesStoreProvider.overrideWithValue(
+              SharedPrefsUserPreferencesStore(afterRestart),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(body: ReservationPreferencesSection()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      expect(find.text('30 min'), findsOneWidget);
+    },
+  );
 }

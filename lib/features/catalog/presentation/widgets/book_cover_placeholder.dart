@@ -33,8 +33,8 @@ class BookCoverPlaceholder extends StatelessWidget {
                 height: height,
                 fit: BoxFit.cover,
                 // Decode at display size, not at full resolution.
-                cacheWidth:
-                    (width * MediaQuery.devicePixelRatioOf(context)).round(),
+                cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
                 gaplessPlayback: true,
                 loadingBuilder: (context, child, progress) =>
                     progress == null ? child : fallback,

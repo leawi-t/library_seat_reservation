@@ -8,8 +8,9 @@ import 'package:library_seat_reservation/features/scanner/presentation/scanner_p
 ProviderContainer makeContainer(CameraPermissionStatus permission) {
   final container = ProviderContainer(
     overrides: [
-      scannerServiceProvider
-          .overrideWithValue(FakeScannerService(initialPermission: permission)),
+      scannerServiceProvider.overrideWithValue(
+        FakeScannerService(initialPermission: permission),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -30,27 +31,28 @@ void main() {
     );
   });
 
-  test('permanently denied stays denied on re-request, settings fixes it',
-      () async {
-    final container = makeContainer(CameraPermissionStatus.permanentlyDenied);
-    await container.read(scannerProvider.future);
-    final notifier = container.read(scannerProvider.notifier);
+  test(
+    'permanently denied stays denied on re-request, settings fixes it',
+    () async {
+      final container = makeContainer(CameraPermissionStatus.permanentlyDenied);
+      await container.read(scannerProvider.future);
+      final notifier = container.read(scannerProvider.notifier);
 
-    await notifier.requestPermission();
-    expect(
-      container.read(scannerProvider).value!.permission,
-      CameraPermissionStatus.permanentlyDenied,
-    );
+      await notifier.requestPermission();
+      expect(
+        container.read(scannerProvider).value!.permission,
+        CameraPermissionStatus.permanentlyDenied,
+      );
 
-    await notifier.openSettings();
-    expect(
-      container.read(scannerProvider).value!.permission,
-      CameraPermissionStatus.granted,
-    );
-  });
+      await notifier.openSettings();
+      expect(
+        container.read(scannerProvider).value!.permission,
+        CameraPermissionStatus.granted,
+      );
+    },
+  );
 
-  test('resolveCode returns the route for a valid code in each mode',
-      () async {
+  test('resolveCode returns the route for a valid code in each mode', () async {
     final container = makeContainer(CameraPermissionStatus.granted);
     await container.read(scannerProvider.future);
     final notifier = container.read(scannerProvider.notifier);
@@ -61,18 +63,20 @@ void main() {
     expect(notifier.resolveCode('978-1-119-80036-1'), '/catalog/9781119800361');
   });
 
-  test('resolveCode sets an error for invalid input and clears it later',
-      () async {
-    final container = makeContainer(CameraPermissionStatus.granted);
-    await container.read(scannerProvider.future);
-    final notifier = container.read(scannerProvider.notifier);
+  test(
+    'resolveCode sets an error for invalid input and clears it later',
+    () async {
+      final container = makeContainer(CameraPermissionStatus.granted);
+      await container.read(scannerProvider.future);
+      final notifier = container.read(scannerProvider.notifier);
 
-    expect(notifier.resolveCode('hello'), isNull);
-    expect(container.read(scannerProvider).value!.errorMessage, isNotNull);
+      expect(notifier.resolveCode('hello'), isNull);
+      expect(container.read(scannerProvider).value!.errorMessage, isNotNull);
 
-    expect(notifier.resolveCode('A-101'), isNotNull);
-    expect(container.read(scannerProvider).value!.errorMessage, isNull);
-  });
+      expect(notifier.resolveCode('A-101'), isNotNull);
+      expect(container.read(scannerProvider).value!.errorMessage, isNull);
+    },
+  );
 
   test('scan() resolves the simulated scan result to a route', () async {
     final container = makeContainer(CameraPermissionStatus.granted);

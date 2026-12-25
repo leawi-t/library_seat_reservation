@@ -13,8 +13,9 @@ final scannerServiceProvider = Provider<ScannerService>((ref) {
   return FakeScannerService();
 });
 
-final scannerProvider =
-    AsyncNotifierProvider<ScannerNotifier, ScannerState>(ScannerNotifier.new);
+final scannerProvider = AsyncNotifierProvider<ScannerNotifier, ScannerState>(
+  ScannerNotifier.new,
+);
 
 class ScannerNotifier extends AsyncNotifier<ScannerState> {
   ScannerService get _service => ref.read(scannerServiceProvider);

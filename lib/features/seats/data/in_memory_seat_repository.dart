@@ -3,7 +3,7 @@ import '../domain/seat_repository.dart';
 
 class InMemorySeatRepository implements SeatRepository {
   InMemorySeatRepository({List<Seat>? initialSeats})
-      : _seats = List<Seat>.of(initialSeats ?? _sampleSeats);
+    : _seats = List<Seat>.of(initialSeats ?? _sampleSeats);
 
   final List<Seat> _seats;
 
@@ -120,9 +120,7 @@ class InMemorySeatRepository implements SeatRepository {
       throw StateError('Seat ${seat.code} is already reserved.');
     }
 
-    final reservedSeat = seat.copyWith(
-      isAvailable: false,
-    );
+    final reservedSeat = seat.copyWith(isAvailable: false);
 
     _seats[index] = reservedSeat;
 

@@ -6,8 +6,10 @@ import 'package:library_seat_reservation/features/scanner/domain/scanner_mode.da
 void main() {
   group('ScanCodeParser desk codes', () {
     test('accepts typed, lowercase and QR-prefixed seat codes', () {
-      const expectedB01 =
-          ScanTarget(type: ScanTargetType.seat, value: 'seat_b01');
+      const expectedB01 = ScanTarget(
+        type: ScanTargetType.seat,
+        value: 'seat_b01',
+      );
       expect(ScanCodeParser.parse(ScannerMode.deskQr, 'B-01'), expectedB01);
       expect(ScanCodeParser.parse(ScannerMode.deskQr, ' b01 '), expectedB01);
       expect(

@@ -18,17 +18,19 @@ void main() {
 
   /// A valid document with [change] applied to its first reservation.
   String documentWith(void Function(Map<String, dynamic> first) change) {
-    final document =
-        jsonDecode(ReservationJson.encode([reservation]))
-            as Map<String, dynamic>;
-    final first = (document['reservations'] as List).first
-        as Map<String, dynamic>;
+    final document = jsonDecode(
+      ReservationJson.encode([reservation]),
+    ) as Map<String, dynamic>;
+    final first =
+        (document['reservations'] as List).first as Map<String, dynamic>;
     change(first);
     return jsonEncode(document);
   }
 
   test('round-trips every field, including the status and both times', () {
-    final decoded = ReservationJson.decode(ReservationJson.encode([reservation]));
+    final decoded = ReservationJson.decode(
+      ReservationJson.encode([reservation]),
+    );
 
     expect(decoded, [reservation]);
   });
@@ -47,12 +49,12 @@ void main() {
 
   group('decode rejects data with the wrong shape', () {
     Matcher formatError([String? mentions]) => throwsA(
-          isA<FormatException>().having(
-            (e) => e.message,
-            'message',
-            mentions == null ? isNotEmpty : contains(mentions),
-          ),
-        );
+      isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        mentions == null ? isNotEmpty : contains(mentions),
+      ),
+    );
 
     test('text that is not JSON', () {
       expect(() => ReservationJson.decode('not json'), formatError());

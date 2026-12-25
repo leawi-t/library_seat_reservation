@@ -14,25 +14,25 @@ class ReservationStatusChip extends StatelessWidget {
     final palette = AppStatusColors.of(context);
     final (label, background, foreground) = switch (status) {
       ReservationStatus.reserved => (
-          'Reserved',
-          palette.reserved,
-          palette.onReserved,
-        ),
+        'Reserved',
+        palette.reserved,
+        palette.onReserved,
+      ),
       ReservationStatus.checkedIn => (
-          'Checked in',
-          palette.checkedIn,
-          palette.onCheckedIn,
-        ),
+        'Checked in',
+        palette.checkedIn,
+        palette.onCheckedIn,
+      ),
       ReservationStatus.cancelled => (
-          'Cancelled',
-          palette.cancelled,
-          palette.onCancelled,
-        ),
+        'Cancelled',
+        palette.cancelled,
+        palette.onCancelled,
+      ),
       ReservationStatus.expired => (
-          'Expired',
-          palette.expired,
-          palette.onExpired,
-        ),
+        'Expired',
+        palette.expired,
+        palette.onExpired,
+      ),
     };
 
     return DecoratedBox(
@@ -47,9 +47,7 @@ class ReservationStatusChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: Theme.of(context)
-              .textTheme
-              .labelMedium
+          style: Theme.of(context).textTheme.labelMedium
               ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
         ),
       ),

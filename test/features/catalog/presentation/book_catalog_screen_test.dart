@@ -55,9 +55,8 @@ Future<void> _pumpCatalog(
         routes: [
           GoRoute(
             path: ':isbn',
-            builder: (context, state) => Scaffold(
-              body: Text('opened ${state.pathParameters['isbn']}'),
-            ),
+            builder: (context, state) =>
+                Scaffold(body: Text('opened ${state.pathParameters['isbn']}')),
           ),
         ],
       ),
@@ -72,9 +71,8 @@ Future<void> _pumpCatalog(
         theme: AppTheme.lightTheme,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
       ),
@@ -92,14 +90,18 @@ Future<void> _search(WidgetTester tester, String text) async {
 void main() {
   testWidgets('shows loading indicator while fetching books', (tester) async {
     final completer = Completer<List<BookItem>>();
-    await _pumpCatalog(tester, repository: _ControlledBookRepository(completer));
+    await _pumpCatalog(
+      tester,
+      repository: _ControlledBookRepository(completer),
+    );
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('renders books, filters by query, handles empty, and navigates',
-      (tester) async {
+  testWidgets('renders books, filters by query, handles empty, and navigates', (
+    tester,
+  ) async {
     await _pumpCatalog(tester, repository: InMemoryBookRepository());
     await tester.pumpAndSettle();
 
@@ -114,7 +116,10 @@ void main() {
 
     await _search(tester, 'nonexistent-topic-xyz');
 
-    expect(find.text('No books match "nonexistent-topic-xyz".'), findsOneWidget);
+    expect(
+      find.text('No books match "nonexistent-topic-xyz".'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Clear search'));
     await tester.pumpAndSettle();
 
@@ -125,8 +130,9 @@ void main() {
   });
 
   group('errors', () {
-    testWidgets('an unknown error shows the generic message and Retry',
-        (tester) async {
+    testWidgets('an unknown error shows the generic message and Retry', (
+      tester,
+    ) async {
       await _pumpCatalog(
         tester,
         repository: InMemoryBookRepository(shouldFail: true),
@@ -139,11 +145,13 @@ void main() {
 
     testWidgets('a network error says so, and Retry recovers', (tester) async {
       var attempts = 0;
-      final repo = _FakeBookRepository(onSearch: (_) async {
-        attempts++;
-        if (attempts == 1) throw const BookCatalogNetworkException();
-        return InMemoryBookRepository().searchBooks('');
-      });
+      final repo = _FakeBookRepository(
+        onSearch: (_) async {
+          attempts++;
+          if (attempts == 1) throw const BookCatalogNetworkException();
+          return InMemoryBookRepository().searchBooks('');
+        },
+      );
 
       await _pumpCatalog(tester, repository: repo);
       await tester.pumpAndSettle();
@@ -164,7 +172,8 @@ void main() {
 
     testWidgets('an unreadable reply offers no Retry', (tester) async {
       final repo = _FakeBookRepository(
-        onSearch: (_) async => throw const BookCatalogMalformedResponseException(),
+        onSearch: (_) async =>
+            throw const BookCatalogMalformedResponseException(),
       );
 
       await _pumpCatalog(tester, repository: repo);
@@ -177,8 +186,9 @@ void main() {
       expect(find.text('Retry'), findsNothing);
     });
 
-    testWidgets('a rate limit tells the student how long to wait',
-        (tester) async {
+    testWidgets('a rate limit tells the student how long to wait', (
+      tester,
+    ) async {
       final repo = _FakeBookRepository(
         onSearch: (_) async => throw const BookCatalogRateLimitException(
           retryAfter: Duration(seconds: 30),
@@ -193,14 +203,17 @@ void main() {
     });
   });
 
-  testWidgets('a failed pull-to-refresh keeps the list and says why',
-      (tester) async {
+  testWidgets('a failed pull-to-refresh keeps the list and says why', (
+    tester,
+  ) async {
     var attempts = 0;
-    final repo = _FakeBookRepository(onSearch: (_) async {
-      attempts++;
-      if (attempts > 1) throw const BookCatalogNetworkException();
-      return InMemoryBookRepository().searchBooks('');
-    });
+    final repo = _FakeBookRepository(
+      onSearch: (_) async {
+        attempts++;
+        if (attempts > 1) throw const BookCatalogNetworkException();
+        return InMemoryBookRepository().searchBooks('');
+      },
+    );
 
     await _pumpCatalog(tester, repository: repo);
     await tester.pumpAndSettle();
@@ -225,11 +238,13 @@ void main() {
   testWidgets('Retry shows the spinner while it waits', (tester) async {
     var attempts = 0;
     final answer = Completer<List<BookItem>>();
-    final repo = _FakeBookRepository(onSearch: (_) async {
-      attempts++;
-      if (attempts == 1) throw const BookCatalogNetworkException();
-      return answer.future;
-    });
+    final repo = _FakeBookRepository(
+      onSearch: (_) async {
+        attempts++;
+        if (attempts == 1) throw const BookCatalogNetworkException();
+        return answer.future;
+      },
+    );
 
     await _pumpCatalog(tester, repository: repo);
     await tester.pumpAndSettle();
@@ -269,13 +284,16 @@ void main() {
     });
   });
 
-  testWidgets('searches after a pause in typing, not on every keystroke',
-      (tester) async {
+  testWidgets('searches after a pause in typing, not on every keystroke', (
+    tester,
+  ) async {
     final queries = <String>[];
-    final repo = _FakeBookRepository(onSearch: (query) async {
-      queries.add(query);
-      return const [];
-    });
+    final repo = _FakeBookRepository(
+      onSearch: (query) async {
+        queries.add(query);
+        return const [];
+      },
+    );
 
     await _pumpCatalog(tester, repository: repo);
     await tester.pumpAndSettle();
@@ -284,7 +302,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'ope');
     await tester.pump(const Duration(milliseconds: 100));
     await tester.enterText(find.byType(TextField), 'operating');
-    await tester.pump(const Duration(milliseconds: 300)); // 300 ms since the last key
+    await tester.pump(
+      const Duration(milliseconds: 300),
+    ); // 300 ms since the last key
     expect(queries, ['']);
 
     await tester.pump(const Duration(milliseconds: 100)); // now past 350 ms

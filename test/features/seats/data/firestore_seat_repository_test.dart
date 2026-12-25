@@ -37,36 +37,40 @@ void main() {
       expect(seats[1].code, 'B-201');
     });
 
-    test('getSeatById returns seat when present and null when missing',
-        () async {
-      final found = await repository.getSeatById('seat_b201');
-      expect(found, isNotNull);
-      expect(found!.hasPowerOutlet, isTrue);
+    test(
+      'getSeatById returns seat when present and null when missing',
+      () async {
+        final found = await repository.getSeatById('seat_b201');
+        expect(found, isNotNull);
+        expect(found!.hasPowerOutlet, isTrue);
 
-      final missing = await repository.getSeatById('missing');
-      expect(missing, isNull);
-    });
+        final missing = await repository.getSeatById('missing');
+        expect(missing, isNull);
+      },
+    );
 
-    test('reserveSeat and releaseSeat update availability in Firestore',
-        () async {
-      final reserved = await repository.reserveSeat('seat_b201');
-      expect(reserved.isAvailable, isFalse);
+    test(
+      'reserveSeat and releaseSeat update availability in Firestore',
+      () async {
+        final reserved = await repository.reserveSeat('seat_b201');
+        expect(reserved.isAvailable, isFalse);
 
-      final afterReserve = await repository.getSeatById('seat_b201');
-      expect(afterReserve!.isAvailable, isFalse);
+        final afterReserve = await repository.getSeatById('seat_b201');
+        expect(afterReserve!.isAvailable, isFalse);
 
-      // Reserving an already reserved seat throws StateError.
-      await expectLater(
-        () => repository.reserveSeat('seat_b201'),
-        throwsStateError,
-      );
+        // Reserving an already reserved seat throws StateError.
+        await expectLater(
+          () => repository.reserveSeat('seat_b201'),
+          throwsStateError,
+        );
 
-      final released = await repository.releaseSeat('seat_b201');
-      expect(released.isAvailable, isTrue);
+        final released = await repository.releaseSeat('seat_b201');
+        expect(released.isAvailable, isTrue);
 
-      final afterRelease = await repository.getSeatById('seat_b201');
-      expect(afterRelease!.isAvailable, isTrue);
-    });
+        final afterRelease = await repository.getSeatById('seat_b201');
+        expect(afterRelease!.isAvailable, isTrue);
+      },
+    );
 
     test('reserveSeat throws StateError when seat does not exist', () async {
       await expectLater(

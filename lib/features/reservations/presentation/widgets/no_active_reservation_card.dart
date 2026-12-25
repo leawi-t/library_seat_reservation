@@ -22,8 +22,9 @@ class NoActiveReservationCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Find a seat with a power outlet and reserve it for 1 to 3 hours.',
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colors.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.tonal(

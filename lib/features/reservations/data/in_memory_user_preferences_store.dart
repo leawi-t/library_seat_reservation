@@ -4,7 +4,7 @@ import '../domain/user_preferences_store.dart';
 /// Keeps preferences for the life of the app run only (the test default).
 class InMemoryUserPreferencesStore implements UserPreferencesStore {
   InMemoryUserPreferencesStore([UserPreferences? initial])
-      : _value = initial ?? const UserPreferences();
+    : _value = initial ?? const UserPreferences();
 
   UserPreferences _value;
 

@@ -25,8 +25,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   void _submitManualCode() {
-    final route =
-        ref.read(scannerProvider.notifier).resolveCode(_codeController.text);
+    final route = ref
+        .read(scannerProvider.notifier)
+        .resolveCode(_codeController.text);
     if (route != null) {
       _codeController.clear();
       context.go(route);
@@ -121,9 +122,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           'Manual entry always works, so you are never blocked.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -153,8 +153,9 @@ class _CameraPanel extends StatelessWidget {
           children: switch (state.permission) {
             CameraPermissionStatus.granted => _granted(context),
             CameraPermissionStatus.denied => _denied(context),
-            CameraPermissionStatus.permanentlyDenied =>
-              _permanentlyDenied(context),
+            CameraPermissionStatus.permanentlyDenied => _permanentlyDenied(
+              context,
+            ),
             CameraPermissionStatus.unavailable => _unavailable(context),
           },
         ),
@@ -210,7 +211,8 @@ class _CameraPanel extends StatelessWidget {
         context,
         icon: Icons.no_photography_outlined,
         title: 'Camera access needed',
-        body: 'Camera permission is turned off. Enable it in the app '
+        body:
+            'Camera permission is turned off. Enable it in the app '
             'settings, or enter the code below.',
       ),
       const SizedBox(height: AppSpacing.md),
@@ -226,7 +228,8 @@ class _CameraPanel extends StatelessWidget {
       context,
       icon: Icons.videocam_off_outlined,
       title: 'Camera unavailable',
-      body: 'We could not start the camera on this device. '
+      body:
+          'We could not start the camera on this device. '
           'Enter the code below instead.',
     );
   }
@@ -250,9 +253,7 @@ class _CameraPanel extends StatelessWidget {
       Text(
         body,
         textAlign: TextAlign.center,
-        style: Theme.of(context)
-            .textTheme
-            .bodyMedium
+        style: Theme.of(context).textTheme.bodyMedium
             ?.copyWith(color: colors.onSurfaceVariant),
       ),
     ];

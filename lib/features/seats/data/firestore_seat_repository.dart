@@ -18,9 +18,7 @@ class FirestoreSeatRepository implements SeatRepository {
   @override
   Future<List<Seat>> getSeats() async {
     final snapshot = await _seatsRef.orderBy('code').get();
-    return snapshot.docs
-        .map((doc) => _fromDoc(doc))
-        .toList(growable: false);
+    return snapshot.docs.map((doc) => _fromDoc(doc)).toList(growable: false);
   }
 
   @override

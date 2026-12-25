@@ -68,9 +68,8 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
   Future<void> _refresh() async {
     final error = await ref.read(bookCatalogProvider.notifier).refresh();
     if (error == null || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(bookCatalogErrorMessage(error))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(bookCatalogErrorMessage(error))));
   }
 
   @override
@@ -176,7 +175,8 @@ class _BookCatalogScreenState extends ConsumerState<BookCatalogScreen> {
                   const SizedBox(height: AppTheme.spacingSm + 4),
               itemBuilder: (context, index) => _BookListCard(
                 book: books[index],
-                onTap: () => context.go(AppRoutes.bookDetail(books[index].isbn)),
+                onTap: () =>
+                    context.go(AppRoutes.bookDetail(books[index].isbn)),
               ),
             ),
     );

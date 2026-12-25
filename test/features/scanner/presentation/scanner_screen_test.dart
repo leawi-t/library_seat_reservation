@@ -13,15 +13,11 @@ Future<void> pumpScanner(
 ) async {
   final router = GoRouter(
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const ScannerScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const ScannerScreen()),
       GoRoute(
         path: '/seats/:seatId',
-        builder: (context, state) => Scaffold(
-          body: Text('opened ${state.pathParameters['seatId']}'),
-        ),
+        builder: (context, state) =>
+            Scaffold(body: Text('opened ${state.pathParameters['seatId']}')),
       ),
     ],
   );
@@ -29,8 +25,9 @@ Future<void> pumpScanner(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        scannerServiceProvider
-            .overrideWithValue(FakeScannerService(initialPermission: permission)),
+        scannerServiceProvider.overrideWithValue(
+          FakeScannerService(initialPermission: permission),
+        ),
       ],
       child: MaterialApp.router(routerConfig: router),
     ),
@@ -39,16 +36,18 @@ Future<void> pumpScanner(
 }
 
 void main() {
-  testWidgets('granted: shows the viewfinder and the manual field',
-      (tester) async {
+  testWidgets('granted: shows the viewfinder and the manual field', (
+    tester,
+  ) async {
     await pumpScanner(tester, CameraPermissionStatus.granted);
 
     expect(find.text('Point at the desk QR code'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });
 
-  testWidgets('denied: shows rationale, manual entry, and recovers on grant',
-      (tester) async {
+  testWidgets('denied: shows rationale, manual entry, and recovers on grant', (
+    tester,
+  ) async {
     await pumpScanner(tester, CameraPermissionStatus.denied);
 
     expect(find.text('Camera access needed'), findsOneWidget);
@@ -67,8 +66,9 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
-  testWidgets('manual seat code navigates to the seat detail route',
-      (tester) async {
+  testWidgets('manual seat code navigates to the seat detail route', (
+    tester,
+  ) async {
     await pumpScanner(tester, CameraPermissionStatus.denied);
 
     await tester.enterText(find.byType(TextField), 'A-101');
@@ -78,8 +78,9 @@ void main() {
     expect(find.text('opened seat_a101'), findsOneWidget);
   });
 
-  testWidgets('invalid manual code shows an error and does not navigate',
-      (tester) async {
+  testWidgets('invalid manual code shows an error and does not navigate', (
+    tester,
+  ) async {
     await pumpScanner(tester, CameraPermissionStatus.granted);
 
     await tester.enterText(find.byType(TextField), 'nonsense');

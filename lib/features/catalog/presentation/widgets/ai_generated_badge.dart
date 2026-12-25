@@ -24,11 +24,7 @@ class AiGeneratedBadge extends StatelessWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.auto_awesome,
-              size: 14,
-              color: Color(0xFF7A5800),
-            ),
+            Icon(Icons.auto_awesome, size: 14, color: Color(0xFF7A5800)),
             SizedBox(width: AppTheme.spacingXs),
             Text(
               'AI-generated',

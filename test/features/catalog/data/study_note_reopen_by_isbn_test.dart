@@ -62,11 +62,16 @@ void main() {
       MockClient((request) async {
         requests.add(request.url);
         return http.Response.bytes(
-          utf8.encode(jsonEncode({
-            'docs': [
-              {'title': 'Operating System Concepts', 'isbn': ['9781119320913']},
-            ],
-          })),
+          utf8.encode(
+            jsonEncode({
+              'docs': [
+                {
+                  'title': 'Operating System Concepts',
+                  'isbn': ['9781119320913'],
+                },
+              ],
+            }),
+          ),
           200,
           headers: {'content-type': 'application/json; charset=utf-8'},
         );

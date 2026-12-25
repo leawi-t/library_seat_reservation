@@ -26,9 +26,8 @@ Future<void> _pumpReservationsNotes(
         routes: [
           GoRoute(
             path: 'notes/:noteId',
-            builder: (context, state) => StudyNoteDetailScreen(
-              noteId: state.pathParameters['noteId']!,
-            ),
+            builder: (context, state) =>
+                StudyNoteDetailScreen(noteId: state.pathParameters['noteId']!),
           ),
         ],
       ),
@@ -41,9 +40,7 @@ Future<void> _pumpReservationsNotes(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        studyNoteRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [studyNoteRepositoryProvider.overrideWithValue(repository)],
       child: MaterialApp.router(
         theme: AppTheme.lightTheme,
         routerConfig: router,
@@ -54,8 +51,9 @@ Future<void> _pumpReservationsNotes(
 }
 
 void main() {
-  testWidgets('shows empty state when user has no saved study notes',
-      (tester) async {
+  testWidgets('shows empty state when user has no saved study notes', (
+    tester,
+  ) async {
     await _pumpReservationsNotes(
       tester,
       InMemoryStudyNoteRepository(initialNotes: const []),
@@ -66,30 +64,32 @@ void main() {
     expect(find.textContaining('No saved study notes yet'), findsOneWidget);
   });
 
-  testWidgets('lists saved study notes, opens detail, and deletes with confirm',
-      (tester) async {
-    final repo = InMemoryStudyNoteRepository();
-    await _pumpReservationsNotes(tester, repo);
+  testWidgets(
+    'lists saved study notes, opens detail, and deletes with confirm',
+    (tester) async {
+      final repo = InMemoryStudyNoteRepository();
+      await _pumpReservationsNotes(tester, repo);
 
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('Operating System Concepts'), findsOneWidget);
-    expect(find.text('Process scheduling · 6 Nov'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Operating System Concepts'), findsOneWidget);
+      expect(find.text('Process scheduling · 6 Nov'), findsOneWidget);
 
-    await tester.tap(find.text('Operating System Concepts'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Operating System Concepts'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Saved study note'), findsOneWidget);
-    expect(find.text('AI-generated'), findsOneWidget);
+      expect(find.text('Saved study note'), findsOneWidget);
+      expect(find.text('AI-generated'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Delete note'));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete study note?'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete note'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete study note?'), findsOneWidget);
 
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('Operating System Concepts'), findsNothing);
-    expect(find.text('Modern Operating Systems'), findsOneWidget);
-  });
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Operating System Concepts'), findsNothing);
+      expect(find.text('Modern Operating Systems'), findsOneWidget);
+    },
+  );
 }

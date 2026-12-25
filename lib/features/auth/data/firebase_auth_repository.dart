@@ -6,7 +6,7 @@ import '../domain/auth_repository.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({fb.FirebaseAuth? firebaseAuth})
-      : _auth = firebaseAuth ?? fb.FirebaseAuth.instance;
+    : _auth = firebaseAuth ?? fb.FirebaseAuth.instance;
 
   final fb.FirebaseAuth _auth;
 
@@ -88,14 +88,13 @@ class FirebaseAuthRepository implements AuthRepository {
       'invalid-credential' ||
       'wrong-password' ||
       'user-not-found' ||
-      'invalid-email' =>
-        const InvalidCredentialsException(),
+      'invalid-email' => const InvalidCredentialsException(),
       'email-already-in-use' => const EmailAlreadyInUseException(),
       'weak-password' => const WeakPasswordException(),
       'network-request-failed' => const AuthNetworkException(),
       _ => AuthUnknownException(
-          e.message ?? 'Authentication failed. Please try again.',
-        ),
+        e.message ?? 'Authentication failed. Please try again.',
+      ),
     };
   }
 }

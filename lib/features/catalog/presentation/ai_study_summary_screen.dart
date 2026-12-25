@@ -61,9 +61,10 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
     context.go(AppRoutes.bookDetail(widget.isbn));
   }
 
-    Future<void> _confirmAndSave() async {
-    final saved =
-        await ref.read(aiStudySummaryProvider.notifier).confirmAndSave();
+  Future<void> _confirmAndSave() async {
+    final saved = await ref
+        .read(aiStudySummaryProvider.notifier)
+        .confirmAndSave();
     if (!mounted) return;
     if (saved) {
       // Captured now: this screen is replaced right below, but the snackbar
@@ -114,10 +115,8 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
             ),
             error: (error, stackTrace) => _ErrorView(
               error: error,
-              onRetry: () =>
-                  ref.read(aiStudySummaryProvider.notifier).retry(),
-              onBackToBook: () =>
-                  context.go(AppRoutes.bookDetail(widget.isbn)),
+              onRetry: () => ref.read(aiStudySummaryProvider.notifier).retry(),
+              onBackToBook: () => context.go(AppRoutes.bookDetail(widget.isbn)),
             ),
             data: (summary) {
               if (summary == null) {
@@ -183,9 +182,7 @@ class _SummaryPreviewBody extends StatelessWidget {
         const SizedBox(height: AppTheme.spacingXs),
         Text(
           'Topic: ${summary.topic}',
-          style: textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppTheme.spacingSm),
         const AiGeneratedBadge(),
@@ -252,10 +249,7 @@ class _SummaryPreviewBody extends StatelessWidget {
           runSpacing: AppTheme.spacingSm,
           alignment: WrapAlignment.end,
           children: [
-            OutlinedButton(
-              onPressed: onDiscard,
-              child: const Text('Discard'),
-            ),
+            OutlinedButton(onPressed: onDiscard, child: const Text('Discard')),
             FilledButton(
               onPressed: onConfirmAndSave,
               child: const Text('Confirm & Save to Notes'),
@@ -283,38 +277,42 @@ class _ErrorView extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final (IconData icon, String title, String message, bool canRetry) =
-        switch (error) {
+    final (
+      IconData icon,
+      String title,
+      String message,
+      bool canRetry,
+    ) = switch (error) {
       AiTimeoutException e => (
-          Icons.schedule_outlined,
-          'Response timed out',
-          e.message,
-          e.canRetry,
-        ),
+        Icons.schedule_outlined,
+        'Response timed out',
+        e.message,
+        e.canRetry,
+      ),
       AiSafetyBlockedException e => (
-          Icons.shield_outlined,
-          'Prompt blocked by safety filter',
-          e.message,
-          e.canRetry,
-        ),
+        Icons.shield_outlined,
+        'Prompt blocked by safety filter',
+        e.message,
+        e.canRetry,
+      ),
       AiMalformedOutputException e => (
-          Icons.warning_amber_rounded,
-          'Unreadable AI output',
-          e.message,
-          e.canRetry,
-        ),
+        Icons.warning_amber_rounded,
+        'Unreadable AI output',
+        e.message,
+        e.canRetry,
+      ),
       AiNetworkException e => (
-          Icons.wifi_off_outlined,
-          'Connection error',
-          e.message,
-          e.canRetry,
-        ),
+        Icons.wifi_off_outlined,
+        'Connection error',
+        e.message,
+        e.canRetry,
+      ),
       _ => (
-          Icons.error_outline,
-          'Could not generate summary',
-          error.toString(),
-          true,
-        ),
+        Icons.error_outline,
+        'Could not generate summary',
+        error.toString(),
+        true,
+      ),
     };
 
     return Padding(

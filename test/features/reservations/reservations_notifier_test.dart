@@ -30,13 +30,15 @@ void main() {
   );
 
   test('booking holds the seat and cancelling frees it', () async {
-    final seatRepository =
-        InMemorySeatRepository(initialSeats: const [seatB01, seatB02]);
+    final seatRepository = InMemorySeatRepository(
+      initialSeats: const [seatB01, seatB02],
+    );
     final container = ProviderContainer(
       overrides: [
         seatRepositoryProvider.overrideWithValue(seatRepository),
-        reservationRepositoryProvider
-            .overrideWithValue(InMemoryReservationRepository()),
+        reservationRepositoryProvider.overrideWithValue(
+          InMemoryReservationRepository(),
+        ),
         clockProvider.overrideWithValue(() => now),
       ],
     );
@@ -52,7 +54,10 @@ void main() {
     expect(reservations.single.endTime, DateTime(2026, 11, 26, 16));
     expect(reservations.single.status, ReservationStatus.reserved);
     expect(container.read(activeReservationProvider)?.seatId, 'seat-b01');
-    expect((await seatRepository.getSeatById('seat-b01'))?.isAvailable, isFalse);
+    expect(
+      (await seatRepository.getSeatById('seat-b01'))?.isAvailable,
+      isFalse,
+    );
 
     // A second booking is rejected while one is active.
     expect(

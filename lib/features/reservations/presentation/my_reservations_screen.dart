@@ -31,15 +31,17 @@ class MyReservationsScreen extends ConsumerWidget {
             message: 'Could not load your reservations.',
             actionLabel: 'Retry',
             onAction: () => ref.invalidate(myReservationsProvider),
-            secondaryActionLabel:
-                reset == null ? null : 'Reset saved reservations',
+            secondaryActionLabel: reset == null
+                ? null
+                : 'Reset saved reservations',
             onSecondaryAction: reset == null
                 ? null
                 : () async {
                     final done = await confirmAndReset(
                       context,
                       title: 'Reset saved reservations?',
-                      message: 'Reservations saved on this device cannot be '
+                      message:
+                          'Reservations saved on this device cannot be '
                           'read. Resetting deletes them, and this cannot be '
                           'undone.',
                       reset: reset,

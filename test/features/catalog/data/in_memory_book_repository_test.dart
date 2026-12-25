@@ -23,16 +23,18 @@ void main() {
       expect(byIsbn.map((b) => b.isbn), ['9781119320913']);
     });
 
-    test('getBookByIsbn normalizes hyphens and returns null when missing',
-        () async {
-      final repo = InMemoryBookRepository();
+    test(
+      'getBookByIsbn normalizes hyphens and returns null when missing',
+      () async {
+        final repo = InMemoryBookRepository();
 
-      final found = await repo.getBookByIsbn('978-0133591620');
-      expect(found?.title, 'Modern Operating Systems');
+        final found = await repo.getBookByIsbn('978-0133591620');
+        expect(found?.title, 'Modern Operating Systems');
 
-      final missing = await repo.getBookByIsbn('0000000000000');
-      expect(missing, isNull);
-    });
+        final missing = await repo.getBookByIsbn('0000000000000');
+        expect(missing, isNull);
+      },
+    );
 
     test('throws StateError on failure path', () async {
       final repo = InMemoryBookRepository(shouldFail: true);

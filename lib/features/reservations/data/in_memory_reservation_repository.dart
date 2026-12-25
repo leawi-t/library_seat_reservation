@@ -3,7 +3,7 @@ import '../domain/reservation_repository.dart';
 
 class InMemoryReservationRepository implements ReservationRepository {
   InMemoryReservationRepository({List<Reservation>? reservations})
-      : _reservations = List.of(reservations ?? const []);
+    : _reservations = List.of(reservations ?? const []);
 
   final List<Reservation> _reservations;
 

@@ -20,23 +20,19 @@ final authStateProvider = StreamProvider<AppUser?>((ref) {
 
 final authActionProvider =
     NotifierProvider<AuthActionNotifier, AsyncValue<void>>(
-  AuthActionNotifier.new,
-);
+      AuthActionNotifier.new,
+    );
 
 class AuthActionNotifier extends Notifier<AsyncValue<void>> {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     state = const AsyncLoading();
     try {
-      await ref.read(authRepositoryProvider).signInWithEmailAndPassword(
-            email: email,
-            password: password,
-          );
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithEmailAndPassword(email: email, password: password);
       state = const AsyncData(null);
       return true;
     } on AuthException catch (e, st) {
@@ -55,7 +51,9 @@ class AuthActionNotifier extends Notifier<AsyncValue<void>> {
   }) async {
     state = const AsyncLoading();
     try {
-      await ref.read(authRepositoryProvider).registerWithEmailAndPassword(
+      await ref
+          .read(authRepositoryProvider)
+          .registerWithEmailAndPassword(
             email: email,
             password: password,
             displayName: displayName,

@@ -49,23 +49,25 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  test('a booked seat is still the active reservation after a restart',
-      () async {
-    final firstRun = appRun(prefs, at: now);
-    final failure = await firstRun
-        .read(myReservationsProvider.notifier)
-        .reserve(seat: seatB01, draft: draft);
-    expect(failure, isNull);
-    firstRun.dispose();
+  test(
+    'a booked seat is still the active reservation after a restart',
+    () async {
+      final firstRun = appRun(prefs, at: now);
+      final failure = await firstRun
+          .read(myReservationsProvider.notifier)
+          .reserve(seat: seatB01, draft: draft);
+      expect(failure, isNull);
+      firstRun.dispose();
 
-    final secondRun = appRun(await simulateRestart(prefs), at: now);
-    addTearDown(secondRun.dispose);
-    final reservations = await secondRun.read(myReservationsProvider.future);
+      final secondRun = appRun(await simulateRestart(prefs), at: now);
+      addTearDown(secondRun.dispose);
+      final reservations = await secondRun.read(myReservationsProvider.future);
 
-    expect(reservations.single.seatCode, 'B-01');
-    expect(reservations.single.status, ReservationStatus.reserved);
-    expect(secondRun.read(activeReservationProvider)?.seatId, 'seat-b01');
-  });
+      expect(reservations.single.seatCode, 'B-01');
+      expect(reservations.single.status, ReservationStatus.reserved);
+      expect(secondRun.read(activeReservationProvider)?.seatId, 'seat-b01');
+    },
+  );
 
   test('a cancelled reservation stays cancelled after a restart', () async {
     final firstRun = appRun(prefs, at: now);
@@ -83,26 +85,27 @@ void main() {
     expect(secondRun.read(activeReservationProvider), isNull);
   });
 
-  test('a reservation that ended while the app was closed is not active',
-      () async {
-    final firstRun = appRun(prefs, at: now);
-    await firstRun
-        .read(myReservationsProvider.notifier)
-        .reserve(seat: seatB01, draft: draft); // 14:00 - 16:00
-    firstRun.dispose();
+  test(
+    'a reservation that ended while the app was closed is not active',
+    () async {
+      final firstRun = appRun(prefs, at: now);
+      await firstRun
+          .read(myReservationsProvider.notifier)
+          .reserve(seat: seatB01, draft: draft); // 14:00 - 16:00
+      firstRun.dispose();
 
-    final reopenedAfterItEnded = appRun(
-      await simulateRestart(prefs),
-      at: DateTime(2026, 12, 16, 17),
-    );
-    addTearDown(reopenedAfterItEnded.dispose);
-    await reopenedAfterItEnded.read(myReservationsProvider.future);
+      final reopenedAfterItEnded = appRun(
+        await simulateRestart(prefs),
+        at: DateTime(2026, 12, 16, 17),
+      );
+      addTearDown(reopenedAfterItEnded.dispose);
+      await reopenedAfterItEnded.read(myReservationsProvider.future);
 
-    expect(reopenedAfterItEnded.read(activeReservationProvider), isNull);
-  });
+      expect(reopenedAfterItEnded.read(activeReservationProvider), isNull);
+    },
+  );
 
-  test('a restart does not leak one user\'s reservation to another',
-      () async {
+  test('a restart does not leak one user\'s reservation to another', () async {
     final firstRun = appRun(prefs, at: now);
     await firstRun
         .read(myReservationsProvider.notifier)

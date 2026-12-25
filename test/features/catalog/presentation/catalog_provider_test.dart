@@ -117,8 +117,9 @@ void main() {
       await tester.pump(); // the first search fails
       await tester.pump(const Duration(seconds: 30)); // far past any backoff
 
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(Consumer)));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Consumer)),
+      );
       expect(repo.searches, 1);
       expect(container.read(bookCatalogProvider).hasError, isTrue);
 

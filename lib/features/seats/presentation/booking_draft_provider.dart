@@ -9,8 +9,8 @@ import '../domain/seat.dart';
 /// Form state for the seat detail screen. Resets when the screen closes.
 final bookingDraftProvider =
     NotifierProvider.autoDispose<BookingDraftNotifier, BookingDraft>(
-  BookingDraftNotifier.new,
-);
+      BookingDraftNotifier.new,
+    );
 
 class BookingDraftNotifier extends Notifier<BookingDraft> {
   @override

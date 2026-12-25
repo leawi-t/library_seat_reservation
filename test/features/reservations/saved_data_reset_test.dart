@@ -67,8 +67,9 @@ void main() {
   }
 
   group('unreadable saved reservations', () {
-    testWidgets('Cancel keeps the data, Reset wipes it and recovers',
-        (tester) async {
+    testWidgets('Cancel keeps the data, Reset wipes it and recovers', (
+      tester,
+    ) async {
       final prefs = await startWith({reservationsKey: '{broken'});
       await pumpScreen(tester, prefs);
 
@@ -92,8 +93,9 @@ void main() {
       expect(prefs.getString(reservationsKey), isNull);
     });
 
-    testWidgets('a reset that fails says so and keeps the error',
-        (tester) async {
+    testWidgets('a reset that fails says so and keeps the error', (
+      tester,
+    ) async {
       final prefs = await startWith({reservationsKey: '{broken'});
       await pumpScreen(
         tester,
@@ -113,8 +115,9 @@ void main() {
       expect(find.text('Could not load your reservations.'), findsOneWidget);
     });
 
-    testWidgets('no Reset button when the app cannot wipe the data',
-        (tester) async {
+    testWidgets('no Reset button when the app cannot wipe the data', (
+      tester,
+    ) async {
       final prefs = await startWith({reservationsKey: '{broken'});
       await pumpScreen(tester, prefs, offerReset: false);
 

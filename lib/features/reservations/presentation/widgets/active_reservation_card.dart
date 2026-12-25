@@ -84,8 +84,9 @@ class ActiveReservationCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     'ACTIVE RESERVATION',
-                    style: textTheme.labelMedium
-                        ?.copyWith(color: colors.onSurfaceVariant),
+                    style: textTheme.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 ReservationStatusChip(status: reservation.status),
@@ -95,16 +96,18 @@ class ActiveReservationCard extends ConsumerWidget {
             Text('Seat ${reservation.seatCode}', style: textTheme.titleLarge),
             Text(
               '$start – $end',
-              style: textTheme.bodyMedium
-                  ?.copyWith(color: colors.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Center(
               child: FittedBox(
                 child: Text(
                   countdown?.formatted ?? '--:--:--',
-                  style: textTheme.displayMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: textTheme.displayMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -118,8 +121,9 @@ class ActiveReservationCard extends ConsumerWidget {
               reservation.reminderEnabled
                   ? 'Reminder at $reminderAt (or in-app banner)'
                   : 'Reminder off',
-              style: textTheme.bodySmall
-                  ?.copyWith(color: colors.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Wrap(

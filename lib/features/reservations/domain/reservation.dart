@@ -2,12 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'reservation.freezed.dart';
 
-enum ReservationStatus {
-  reserved,
-  checkedIn,
-  cancelled,
-  expired,
-}
+enum ReservationStatus { reserved, checkedIn, cancelled, expired }
 
 @freezed
 abstract class Reservation with _$Reservation {
@@ -26,7 +21,8 @@ abstract class Reservation with _$Reservation {
 
   /// True while the booking still holds a seat at [now].
   bool isActiveAt(DateTime now) {
-    final holdsSeat = status == ReservationStatus.reserved ||
+    final holdsSeat =
+        status == ReservationStatus.reserved ||
         status == ReservationStatus.checkedIn;
     return holdsSeat && endTime.isAfter(now);
   }

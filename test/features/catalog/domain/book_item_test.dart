@@ -38,10 +38,7 @@ void main() {
 
     test('formats publicationLabel with and without edition', () {
       expect(sampleBook.publicationLabel, '10th ed. · 2018');
-      expect(
-        sampleBook.copyWith(edition: '').publicationLabel,
-        '2018',
-      );
+      expect(sampleBook.copyWith(edition: '').publicationLabel, '2018');
     });
 
     test('normalizes ISBN hyphens, spaces, and trailing X', () {
@@ -51,12 +48,21 @@ void main() {
 
     test('isValidIsbn checks prefix and check digit', () {
       expect(BookItem.isValidIsbn('978-1-119-32091-3'), isTrue);
-      expect(BookItem.isValidIsbn('978-1-119-32091-4'), isFalse); // bad check digit
+      expect(
+        BookItem.isValidIsbn('978-1-119-32091-4'),
+        isFalse,
+      ); // bad check digit
       expect(BookItem.isValidIsbn('9791090636071'), isTrue); // 979 prefix
-      expect(BookItem.isValidIsbn('9771234567003'), isFalse); // valid EAN, not an ISBN prefix
+      expect(
+        BookItem.isValidIsbn('9771234567003'),
+        isFalse,
+      ); // valid EAN, not an ISBN prefix
       expect(BookItem.isValidIsbn('0-306-40615-2'), isTrue);
       expect(BookItem.isValidIsbn('0-306-40615-3'), isFalse);
-      expect(BookItem.isValidIsbn('0-8044-2957-x'), isTrue); // X check digit, lowercase input
+      expect(
+        BookItem.isValidIsbn('0-8044-2957-x'),
+        isTrue,
+      ); // X check digit, lowercase input
       expect(BookItem.isValidIsbn('OL82563W'), isFalse);
       expect(BookItem.isValidIsbn(''), isFalse);
     });
@@ -82,21 +88,23 @@ void main() {
       generatedAt: DateTime(2026, 11, 27),
     );
 
-    test('validated rejects blank summary, empty concepts, or blank relevance',
-        () {
-      expect(
-        () => validSummary.copyWith(summary: '   ').validated(),
-        throwsA(isA<AiMalformedOutputException>()),
-      );
-      expect(
-        () => validSummary.copyWith(keyConcepts: []).validated(),
-        throwsA(isA<AiMalformedOutputException>()),
-      );
-      expect(
-        () => validSummary.copyWith(syllabusRelevance: '').validated(),
-        throwsA(isA<AiMalformedOutputException>()),
-      );
-    });
+    test(
+      'validated rejects blank summary, empty concepts, or blank relevance',
+      () {
+        expect(
+          () => validSummary.copyWith(summary: '   ').validated(),
+          throwsA(isA<AiMalformedOutputException>()),
+        );
+        expect(
+          () => validSummary.copyWith(keyConcepts: []).validated(),
+          throwsA(isA<AiMalformedOutputException>()),
+        );
+        expect(
+          () => validSummary.copyWith(syllabusRelevance: '').validated(),
+          throwsA(isA<AiMalformedOutputException>()),
+        );
+      },
+    );
 
     test('toMarkdown includes all three structured sections', () {
       final md = validSummary.toMarkdown();

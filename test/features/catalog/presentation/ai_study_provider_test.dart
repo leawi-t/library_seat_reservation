@@ -42,72 +42,79 @@ void main() {
   }
 
   group('AiStudySummaryNotifier', () {
-    test('refuses off-device AI call when consent has not been granted',
-        () async {
-      final container = makeContainer();
+    test(
+      'refuses off-device AI call when consent has not been granted',
+      () async {
+        final container = makeContainer();
 
-      await container
-          .read(aiStudySummaryProvider.notifier)
-          .generate(book: sampleBook, topic: 'Process scheduling');
+        await container
+            .read(aiStudySummaryProvider.notifier)
+            .generate(book: sampleBook, topic: 'Process scheduling');
 
-      final state = container.read(aiStudySummaryProvider);
-      expect(state.hasError, isTrue);
-      expect(state.error, isA<AiSafetyBlockedException>());
-    });
+        final state = container.read(aiStudySummaryProvider);
+        expect(state.hasError, isTrue);
+        expect(state.error, isA<AiSafetyBlockedException>());
+      },
+    );
 
-    test('generates summary after consent and only saves on confirmation',
-        () async {
-      final container = makeContainer();
-      container.read(userPreferencesProvider.notifier).setAiConsent(true);
-
-      await container
-          .read(aiStudySummaryProvider.notifier)
-          .generate(book: sampleBook, topic: 'Process scheduling');
-
-      final preview = container.read(aiStudySummaryProvider).value;
-      expect(preview, isNotNull);
-      expect(preview?.topic, 'Process scheduling');
-
-      // Nothing saved while only previewing.
-      expect(await container.read(studyNotesProvider.future), isEmpty);
-
-      // Discarding leaves saved notes empty.
-      container.read(aiStudySummaryProvider.notifier).discard();
-      expect(container.read(aiStudySummaryProvider).value, isNull);
-      expect(await container.read(studyNotesProvider.future), isEmpty);
-
-      // Re-generate and confirm saving.
-      await container
-          .read(aiStudySummaryProvider.notifier)
-          .generate(book: sampleBook, topic: 'Deadlocks');
-      final saved =
-          await container.read(aiStudySummaryProvider.notifier).confirmAndSave();
-      expect(saved, isTrue);
-
-      final notes = await container.read(studyNotesProvider.future);
-      expect(notes, hasLength(1));
-      expect(notes.first.studyTopicQuery, 'Deadlocks');
-    });
-
-    test('exposes typed AiStudyException on timeout, blocked, and malformed',
-        () async {
-      for (final entry in {
-        FakeAiOutcome.timeout: isA<AiTimeoutException>(),
-        FakeAiOutcome.safetyBlocked: isA<AiSafetyBlockedException>(),
-        FakeAiOutcome.malformedOutput: isA<AiMalformedOutputException>(),
-        FakeAiOutcome.networkError: isA<AiNetworkException>(),
-      }.entries) {
-        final container = makeContainer(outcome: entry.key);
+    test(
+      'generates summary after consent and only saves on confirmation',
+      () async {
+        final container = makeContainer();
         container.read(userPreferencesProvider.notifier).setAiConsent(true);
 
         await container
             .read(aiStudySummaryProvider.notifier)
-            .generate(book: sampleBook, topic: 'Scheduling');
+            .generate(book: sampleBook, topic: 'Process scheduling');
 
-        final state = container.read(aiStudySummaryProvider);
-        expect(state.hasError, isTrue);
-        expect(state.error, entry.value);
-      }
-    });
+        final preview = container.read(aiStudySummaryProvider).value;
+        expect(preview, isNotNull);
+        expect(preview?.topic, 'Process scheduling');
+
+        // Nothing saved while only previewing.
+        expect(await container.read(studyNotesProvider.future), isEmpty);
+
+        // Discarding leaves saved notes empty.
+        container.read(aiStudySummaryProvider.notifier).discard();
+        expect(container.read(aiStudySummaryProvider).value, isNull);
+        expect(await container.read(studyNotesProvider.future), isEmpty);
+
+        // Re-generate and confirm saving.
+        await container
+            .read(aiStudySummaryProvider.notifier)
+            .generate(book: sampleBook, topic: 'Deadlocks');
+        final saved = await container
+            .read(aiStudySummaryProvider.notifier)
+            .confirmAndSave();
+        expect(saved, isTrue);
+
+        final notes = await container.read(studyNotesProvider.future);
+        expect(notes, hasLength(1));
+        expect(notes.first.studyTopicQuery, 'Deadlocks');
+      },
+    );
+
+    test(
+      'exposes typed AiStudyException on timeout, blocked, and malformed',
+      () async {
+        for (final entry in {
+          FakeAiOutcome.timeout: isA<AiTimeoutException>(),
+          FakeAiOutcome.safetyBlocked: isA<AiSafetyBlockedException>(),
+          FakeAiOutcome.malformedOutput: isA<AiMalformedOutputException>(),
+          FakeAiOutcome.networkError: isA<AiNetworkException>(),
+        }.entries) {
+          final container = makeContainer(outcome: entry.key);
+          container.read(userPreferencesProvider.notifier).setAiConsent(true);
+
+          await container
+              .read(aiStudySummaryProvider.notifier)
+              .generate(book: sampleBook, topic: 'Scheduling');
+
+          final state = container.read(aiStudySummaryProvider);
+          expect(state.hasError, isTrue);
+          expect(state.error, entry.value);
+        }
+      },
+    );
   });
 }

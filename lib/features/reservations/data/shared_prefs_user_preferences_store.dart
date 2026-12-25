@@ -29,13 +29,14 @@ class SharedPrefsUserPreferencesStore implements UserPreferencesStore {
       final consent = decoded['hasGrantedAiConsent'];
       final lead = decoded['reminderLeadMinutes'];
       return UserPreferences(
-        hasGrantedAiConsent:
-            consent is bool ? consent : defaults.hasGrantedAiConsent,
+        hasGrantedAiConsent: consent is bool
+            ? consent
+            : defaults.hasGrantedAiConsent,
         // The dropdown only offers these values; anything else would crash it.
         reminderLeadMinutes:
             lead is int && UserPreferences.reminderLeadOptions.contains(lead)
-                ? lead
-                : defaults.reminderLeadMinutes,
+            ? lead
+            : defaults.reminderLeadMinutes,
       );
     } on FormatException {
       return defaults;

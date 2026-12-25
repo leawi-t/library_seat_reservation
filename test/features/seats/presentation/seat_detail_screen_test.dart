@@ -98,9 +98,8 @@ void main() {
           routes: [
             GoRoute(
               path: ':seatId',
-              builder: (context, state) => SeatDetailScreen(
-                seatId: state.pathParameters['seatId']!,
-              ),
+              builder: (context, state) =>
+                  SeatDetailScreen(seatId: state.pathParameters['seatId']!),
             ),
           ],
         ),
@@ -149,8 +148,9 @@ void main() {
       expect(find.text('Reserve seat B-01'), findsOneWidget);
     });
 
-    testWidgets('shows an error with Retry, and Retry recovers',
-        (tester) async {
+    testWidgets('shows an error with Retry, and Retry recovers', (
+      tester,
+    ) async {
       await pumpDetail(
         tester,
         seats: _FlakySeatRepository(failures: 1, initialSeats: const [seatB01]),
@@ -166,8 +166,9 @@ void main() {
       expect(find.text('Reserve seat B-01'), findsOneWidget);
     });
 
-    testWidgets('an unknown seat shows "not found" with a way back',
-        (tester) async {
+    testWidgets('an unknown seat shows "not found" with a way back', (
+      tester,
+    ) async {
       await pumpDetail(
         tester,
         seats: InMemorySeatRepository(initialSeats: const [seatB01]),
@@ -184,8 +185,9 @@ void main() {
   });
 
   group('reserving', () {
-    testWidgets('saves the reservation to storage and opens My reservations',
-        (tester) async {
+    testWidgets('saves the reservation to storage and opens My reservations', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final reservations = SharedPrefsReservationRepository(prefs);
@@ -204,8 +206,9 @@ void main() {
       expect(saved.single.status, ReservationStatus.reserved);
     });
 
-    testWidgets('shows progress and blocks a second tap while saving',
-        (tester) async {
+    testWidgets('shows progress and blocks a second tap while saving', (
+      tester,
+    ) async {
       final gate = Completer<void>();
       await pumpDetail(
         tester,
@@ -226,8 +229,9 @@ void main() {
       expect(find.text('Reservations page'), findsOneWidget);
     });
 
-    testWidgets('a failed save shows a message and frees the seat again',
-        (tester) async {
+    testWidgets('a failed save shows a message and frees the seat again', (
+      tester,
+    ) async {
       final seats = InMemorySeatRepository(initialSeats: const [seatB01]);
       await pumpDetail(
         tester,

@@ -20,18 +20,18 @@ class AvailabilityBadge extends StatelessWidget {
             Icons.help_outline,
           )
         : book.hasAvailableCopies
-            ? (
-                const Color(0xFFE3F2E6),
-                const Color(0xFF1B5E20),
-                const Color(0xFF66BB6A),
-                Icons.check_circle_outline,
-              )
-            : (
-                colors.surfaceContainerHighest,
-                colors.onSurfaceVariant,
-                colors.outlineVariant,
-                Icons.remove_circle_outline,
-              );
+        ? (
+            const Color(0xFFE3F2E6),
+            const Color(0xFF1B5E20),
+            const Color(0xFF66BB6A),
+            Icons.check_circle_outline,
+          )
+        : (
+            colors.surfaceContainerHighest,
+            colors.onSurfaceVariant,
+            colors.outlineVariant,
+            Icons.remove_circle_outline,
+          );
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -50,10 +50,8 @@ class AvailabilityBadge extends StatelessWidget {
           const SizedBox(width: AppTheme.spacingXs),
           Text(
             book.availabilityLabel,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
           ),
         ],
       ),

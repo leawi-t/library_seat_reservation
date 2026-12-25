@@ -23,8 +23,7 @@ final class AiTimeoutException extends AiStudyException {
 
 final class AiSafetyBlockedException extends AiStudyException {
   const AiSafetyBlockedException([
-    super.message =
-        'This topic could not be summarized due to safety filters. Try rephrasing your topic.',
+    super.message = 'This topic could not be summarized due to safety filters. Try rephrasing your topic.',
   ]);
 
   @override
@@ -33,8 +32,7 @@ final class AiSafetyBlockedException extends AiStudyException {
 
 final class AiMalformedOutputException extends AiStudyException {
   const AiMalformedOutputException([
-    super.message =
-        'The AI returned an incomplete summary that could not be read. Please retry.',
+    super.message = 'The AI returned an incomplete summary that could not be read. Please retry.',
   ]);
 
   @override
@@ -43,8 +41,7 @@ final class AiMalformedOutputException extends AiStudyException {
 
 final class AiNetworkException extends AiStudyException {
   const AiNetworkException([
-    super.message =
-        'Could not reach the AI study helper. Check your connection and try again.',
+    super.message = 'Could not reach the AI study helper. Check your connection and try again.',
   ]);
 
   @override

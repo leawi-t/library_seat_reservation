@@ -68,7 +68,8 @@ class SavedStudyNotesSection extends ConsumerWidget {
                               final done = await confirmAndReset(
                                 context,
                                 title: 'Reset saved study notes?',
-                                message: 'Study notes saved on this device '
+                                message:
+                                    'Study notes saved on this device '
                                     'cannot be read. Resetting deletes them, '
                                     'and this cannot be undone.',
                                 reset: reset,
@@ -137,8 +138,7 @@ class _StudyNoteTile extends StatelessWidget {
     'Dec',
   ];
 
-  String _formatDate(DateTime date) =>
-      '${date.day} ${_months[date.month - 1]}';
+  String _formatDate(DateTime date) => '${date.day} ${_months[date.month - 1]}';
 
   @override
   Widget build(BuildContext context) {
@@ -179,10 +179,7 @@ class _StudyNoteTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                color: colors.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
             ],
           ),
         ),

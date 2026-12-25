@@ -54,8 +54,9 @@ void main() {
 
   test('a deleted note stays deleted after a restart', () async {
     final firstRun = appRun(prefs);
-    final saved =
-        await firstRun.read(studyNotesProvider.notifier).saveSummary(summary);
+    final saved = await firstRun
+        .read(studyNotesProvider.notifier)
+        .saveSummary(summary);
     await firstRun.read(studyNotesProvider.notifier).deleteNote(saved.id);
     firstRun.dispose();
 

@@ -32,11 +32,9 @@ void main() {
     });
 
     test('reserveSeat changes availability to false', () async {
-      final originalSeat =
-          await repository.getSeatById('seat_b201');
+      final originalSeat = await repository.getSeatById('seat_b201');
 
-      final reservedSeat =
-          await repository.reserveSeat('seat_b201');
+      final reservedSeat = await repository.reserveSeat('seat_b201');
 
       expect(reservedSeat.isAvailable, false);
 
@@ -44,8 +42,7 @@ void main() {
       expect(originalSeat!.isAvailable, true);
 
       // The repository now contains the updated seat.
-      final updatedSeat =
-          await repository.getSeatById('seat_b201');
+      final updatedSeat = await repository.getSeatById('seat_b201');
 
       expect(updatedSeat!.isAvailable, false);
     });

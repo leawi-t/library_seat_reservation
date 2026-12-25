@@ -48,15 +48,15 @@ abstract final class ReservationJson {
   }
 
   static Map<String, dynamic> toJson(Reservation reservation) => {
-        'id': reservation.id,
-        'userId': reservation.userId,
-        'seatId': reservation.seatId,
-        'seatCode': reservation.seatCode,
-        'startTime': reservation.startTime.toIso8601String(),
-        'endTime': reservation.endTime.toIso8601String(),
-        'reminderEnabled': reservation.reminderEnabled,
-        'status': reservation.status.name,
-      };
+    'id': reservation.id,
+    'userId': reservation.userId,
+    'seatId': reservation.seatId,
+    'seatCode': reservation.seatCode,
+    'startTime': reservation.startTime.toIso8601String(),
+    'endTime': reservation.endTime.toIso8601String(),
+    'reminderEnabled': reservation.reminderEnabled,
+    'status': reservation.status.name,
+  };
 
   static Reservation fromJson(Map<String, dynamic> json) {
     final statusName = _field<String>(json, 'status');

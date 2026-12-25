@@ -22,8 +22,8 @@ final currentUserIdProvider = Provider<String>((ref) {
 
 final myReservationsProvider =
     AsyncNotifierProvider<ReservationsNotifier, List<Reservation>>(
-  ReservationsNotifier.new,
-);
+      ReservationsNotifier.new,
+    );
 
 /// Owns booking and cancelling, so widgets never touch repositories.
 class ReservationsNotifier extends AsyncNotifier<List<Reservation>> {
@@ -83,9 +83,9 @@ class ReservationsNotifier extends AsyncNotifier<List<Reservation>> {
     final matches = reservations.where((r) => r.id == reservationId);
     if (matches.isEmpty) return;
 
-    await ref.read(reservationRepositoryProvider).cancelReservation(
-          reservationId,
-        );
+    await ref
+        .read(reservationRepositoryProvider)
+        .cancelReservation(reservationId);
     await ref.read(seatRepositoryProvider).releaseSeat(matches.first.seatId);
     await _refreshAfterChange();
   }
@@ -112,19 +112,19 @@ final activeReservationProvider = Provider<Reservation?>((ref) {
 /// Emits the time left every second while a reservation is active.
 final reservationCountdownProvider =
     StreamProvider.autoDispose<ReservationCountdown?>((ref) async* {
-  final reservation = ref.watch(activeReservationProvider);
-  if (reservation == null) {
-    yield null;
-    return;
-  }
-  final clock = ref.watch(clockProvider);
-  while (true) {
-    final remaining = reservation.endTime.difference(clock());
-    yield ReservationCountdown(
-      remaining: remaining,
-      total: reservation.totalDuration,
-    );
-    if (remaining <= Duration.zero) return;
-    await Future<void>.delayed(const Duration(seconds: 1));
-  }
-});
+      final reservation = ref.watch(activeReservationProvider);
+      if (reservation == null) {
+        yield null;
+        return;
+      }
+      final clock = ref.watch(clockProvider);
+      while (true) {
+        final remaining = reservation.endTime.difference(clock());
+        yield ReservationCountdown(
+          remaining: remaining,
+          total: reservation.totalDuration,
+        );
+        if (remaining <= Duration.zero) return;
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    });

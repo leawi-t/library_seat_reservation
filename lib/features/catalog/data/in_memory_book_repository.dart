@@ -103,9 +103,7 @@ class InMemoryBookRepository implements BookRepository {
     if (shouldFail) {
       throw StateError('Unable to fetch books from catalog.');
     }
-    return List.unmodifiable(
-      _books.where((book) => book.matchesQuery(query)),
-    );
+    return List.unmodifiable(_books.where((book) => book.matchesQuery(query)));
   }
 
   @override

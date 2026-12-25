@@ -157,8 +157,7 @@ class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
         Text('Today · $start – $end', style: textTheme.titleMedium),
         Text(
           'Ends at $end · cancel any time',
-          style: textTheme.bodyMedium
-              ?.copyWith(color: colors.onSurfaceVariant),
+          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         const Divider(height: AppSpacing.xl),
         SwitchListTile(
@@ -173,13 +172,11 @@ class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
           title: const Text('Allow AI study summaries'),
           subtitle: const Text('Sends book info to Gemini · change anytime'),
           value: aiConsent,
-          onChanged:
-              ref.read(userPreferencesProvider.notifier).setAiConsent,
+          onChanged: ref.read(userPreferencesProvider.notifier).setAiConsent,
         ),
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
-          onPressed:
-              seat.isAvailable && !_submitting ? _reserve : null,
+          onPressed: seat.isAvailable && !_submitting ? _reserve : null,
           child: _submitting
               ? const SizedBox(
                   width: 20,

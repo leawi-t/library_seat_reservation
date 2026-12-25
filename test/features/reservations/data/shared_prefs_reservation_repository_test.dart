@@ -67,15 +67,17 @@ void main() {
     expect(all.single.status, ReservationStatus.checkedIn);
   });
 
-  test('cancelling keeps the reservation as history, marked cancelled',
-      () async {
-    await repository.createReservation(reservation());
+  test(
+    'cancelling keeps the reservation as history, marked cancelled',
+    () async {
+      await repository.createReservation(reservation());
 
-    await repository.cancelReservation('res-1');
+      await repository.cancelReservation('res-1');
 
-    final all = await repository.getReservations('user-1');
-    expect(all.single.status, ReservationStatus.cancelled);
-  });
+      final all = await repository.getReservations('user-1');
+      expect(all.single.status, ReservationStatus.cancelled);
+    },
+  );
 
   test('cancelling an unknown id changes nothing', () async {
     await repository.createReservation(reservation());
@@ -87,16 +89,18 @@ void main() {
   });
 
   group('restart', () {
-    test('a created reservation is still there after the app restarts',
-        () async {
-      await repository.createReservation(reservation());
+    test(
+      'a created reservation is still there after the app restarts',
+      () async {
+        await repository.createReservation(reservation());
 
-      final afterRestart = SharedPrefsReservationRepository(
-        await simulateRestart(prefs),
-      );
+        final afterRestart = SharedPrefsReservationRepository(
+          await simulateRestart(prefs),
+        );
 
-      expect(await afterRestart.getReservations('user-1'), [reservation()]);
-    });
+        expect(await afterRestart.getReservations('user-1'), [reservation()]);
+      },
+    );
 
     test('a cancellation is still there after the app restarts', () async {
       await repository.createReservation(reservation());
@@ -112,20 +116,22 @@ void main() {
   });
 
   group('bad storage', () {
-    test('corrupt stored data is reported, not silently treated as empty',
-        () async {
-      SharedPreferences.setMockInitialValues({
-        SharedPrefsReservationRepository.storageKey: '{broken',
-      });
-      final broken = SharedPrefsReservationRepository(
-        await SharedPreferences.getInstance(),
-      );
+    test(
+      'corrupt stored data is reported, not silently treated as empty',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          SharedPrefsReservationRepository.storageKey: '{broken',
+        });
+        final broken = SharedPrefsReservationRepository(
+          await SharedPreferences.getInstance(),
+        );
 
-      expect(
-        () => broken.getReservations('user-1'),
-        throwsA(isA<FormatException>()),
-      );
-    });
+        expect(
+          () => broken.getReservations('user-1'),
+          throwsA(isA<FormatException>()),
+        );
+      },
+    );
 
     test('a failed write is reported to the caller', () async {
       final failing = SharedPrefsReservationRepository(

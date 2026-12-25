@@ -15,6 +15,5 @@ abstract class Seat with _$Seat {
     String? currentReservationId,
   }) = _Seat;
 
-  factory Seat.fromJson(Map<String, dynamic> json) =>
-      _$SeatFromJson(json);
+  factory Seat.fromJson(Map<String, dynamic> json) => _$SeatFromJson(json);
 }

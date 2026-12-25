@@ -145,8 +145,9 @@ void main() {
       expect(find.text('No active reservation'), findsOneWidget);
     });
 
-    testWidgets('shows an error with Retry, and Retry recovers',
-        (tester) async {
+    testWidgets('shows an error with Retry, and Retry recovers', (
+      tester,
+    ) async {
       await pumpScreen(
         tester,
         reservations: _FlakyReservationRepository(failures: 1),
@@ -162,8 +163,9 @@ void main() {
       expect(find.text('No active reservation'), findsOneWidget);
     });
 
-    testWidgets('shows the empty state when there is nothing stored',
-        (tester) async {
+    testWidgets('shows the empty state when there is nothing stored', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       await pumpScreen(
         tester,
@@ -177,13 +179,12 @@ void main() {
       expect(find.textContaining('No saved study notes yet'), findsOneWidget);
     });
 
-    testWidgets('keeps the active card when cancelling cannot be saved',
-        (tester) async {
+    testWidgets('keeps the active card when cancelling cannot be saved', (
+      tester,
+    ) async {
       await pumpScreen(
         tester,
-        reservations: _CancelFailsRepository(
-          reservations: [activeReservation],
-        ),
+        reservations: _CancelFailsRepository(reservations: [activeReservation]),
       );
 
       await tester.tap(find.text('Cancel reservation'));
@@ -218,8 +219,9 @@ void main() {
       expect(find.text('01:24:09'), findsOneWidget);
     });
 
-    testWidgets('a cancellation made before the restart is remembered',
-        (tester) async {
+    testWidgets('a cancellation made before the restart is remembered', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       final before = await SharedPreferences.getInstance();
       await SharedPrefsReservationRepository(before)
@@ -274,8 +276,9 @@ void main() {
       expect(find.text('Process scheduling · 6 Nov'), findsOneWidget);
     });
 
-    testWidgets('unreadable saved notes show an error, not an empty list',
-        (tester) async {
+    testWidgets('unreadable saved notes show an error, not an empty list', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({
         SharedPrefsStudyNoteRepository.storageKey: '{broken',
       });

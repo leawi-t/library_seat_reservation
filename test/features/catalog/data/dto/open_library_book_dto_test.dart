@@ -130,7 +130,10 @@ void main() {
         'numFound': 2,
         'docs': [
           'junk',
-          {'title': 'Real', 'isbn': ['9781119320913']},
+          {
+            'title': 'Real',
+            'isbn': ['9781119320913'],
+          },
         ],
       });
 

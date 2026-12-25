@@ -59,9 +59,7 @@ void main() {
     });
 
     test('an unknown version', () async {
-      await startWith({
-        key: '{"version": 99, "hasGrantedAiConsent": true}',
-      });
+      await startWith({key: '{"version": 99, "hasGrantedAiConsent": true}'});
       expect(
         SharedPrefsUserPreferencesStore(prefs).load(),
         const UserPreferences(),
@@ -70,7 +68,8 @@ void main() {
 
     test('a lead time the dropdown does not offer', () async {
       await startWith({
-        key: '{"version": 1, "hasGrantedAiConsent": true, '
+        key:
+            '{"version": 1, "hasGrantedAiConsent": true, '
             '"reminderLeadMinutes": 7}',
       });
       final loaded = SharedPrefsUserPreferencesStore(prefs).load();
@@ -85,7 +84,8 @@ void main() {
 
     test('fields of the wrong type', () async {
       await startWith({
-        key: '{"version": 1, "hasGrantedAiConsent": "yes", '
+        key:
+            '{"version": 1, "hasGrantedAiConsent": "yes", '
             '"reminderLeadMinutes": "10"}',
       });
       expect(

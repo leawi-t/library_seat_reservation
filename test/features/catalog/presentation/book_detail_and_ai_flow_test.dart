@@ -31,9 +31,8 @@ Future<ProviderContainer> _pumpBookFlow(
         routes: [
           GoRoute(
             path: ':isbn',
-            builder: (context, state) => BookDetailScreen(
-              isbn: state.pathParameters['isbn']!,
-            ),
+            builder: (context, state) =>
+                BookDetailScreen(isbn: state.pathParameters['isbn']!),
             routes: [
               GoRoute(
                 path: 'summary',
@@ -83,8 +82,9 @@ Future<ProviderContainer> _pumpBookFlow(
 }
 
 void main() {
-  testWidgets('requires consent on first request and stays put on Cancel',
-      (tester) async {
+  testWidgets('requires consent on first request and stays put on Cancel', (
+    tester,
+  ) async {
     final container = await _pumpBookFlow(tester);
 
     await tester.tap(find.text('Generate AI study summary'));
@@ -98,94 +98,98 @@ void main() {
     expect(find.byType(BookDetailScreen), findsOneWidget);
   });
 
-  testWidgets('accepting consent shows AI summary preview and saves on confirm',
-      (tester) async {
-    final noteRepo = InMemoryStudyNoteRepository(initialNotes: const []);
-    final container = await _pumpBookFlow(tester, noteRepository: noteRepo);
+  testWidgets(
+    'accepting consent shows AI summary preview and saves on confirm',
+    (tester) async {
+      final noteRepo = InMemoryStudyNoteRepository(initialNotes: const []);
+      final container = await _pumpBookFlow(tester, noteRepository: noteRepo);
 
-    await tester.tap(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('I agree'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('I agree'));
+      await tester.pumpAndSettle();
 
-    expect(container.read(aiConsentProvider), isTrue);
-    expect(find.text('AI study summary'), findsOneWidget);
-    expect(find.text('AI-generated'), findsOneWidget);
-    expect(find.text('Summary'), findsOneWidget);
-    expect(find.text('Key concepts'), findsOneWidget);
-    expect(find.text('Relevance to your syllabus'), findsOneWidget);
+      expect(container.read(aiConsentProvider), isTrue);
+      expect(find.text('AI study summary'), findsOneWidget);
+      expect(find.text('AI-generated'), findsOneWidget);
+      expect(find.text('Summary'), findsOneWidget);
+      expect(find.text('Key concepts'), findsOneWidget);
+      expect(find.text('Relevance to your syllabus'), findsOneWidget);
 
-    // Discard should not save.
-    await tester.scrollUntilVisible(
-      find.text('Discard'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.ensureVisible(find.text('Discard'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Discard'));
-    await tester.pumpAndSettle();
-    expect(await noteRepo.getNotes('dummy-user-id'), isEmpty);
+      // Discard should not save.
+      await tester.scrollUntilVisible(
+        find.text('Discard'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('Discard'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(await noteRepo.getNotes('dummy-user-id'), isEmpty);
 
-    // Second request skips modal because consent is already granted.
-    await tester.scrollUntilVisible(
-      find.text('Generate AI study summary'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.ensureVisible(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Before we use AI'), findsNothing);
-    expect(find.text('AI study summary'), findsOneWidget);
+      // Second request skips modal because consent is already granted.
+      await tester.scrollUntilVisible(
+        find.text('Generate AI study summary'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('Before we use AI'), findsNothing);
+      expect(find.text('AI study summary'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Confirm & Save to Notes'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.ensureVisible(find.text('Confirm & Save to Notes'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm & Save to Notes'));
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Confirm & Save to Notes'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('Confirm & Save to Notes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm & Save to Notes'));
+      await tester.pumpAndSettle();
 
-    final saved = await noteRepo.getNotes('dummy-user-id');
-    expect(saved, hasLength(1));
-    expect(saved.first.bookTitle, 'Operating System Concepts');
-  });
+      final saved = await noteRepo.getNotes('dummy-user-id');
+      expect(saved, hasLength(1));
+      expect(saved.first.bookTitle, 'Operating System Concepts');
+    },
+  );
 
-  testWidgets('renders distinct failure views for timeout, blocked, and malformed',
-      (tester) async {
-    await _pumpBookFlow(
-      tester,
-      aiOutcome: FakeAiOutcome.timeout,
-      initialConsent: true,
-    );
-    await tester.tap(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Response timed out'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+  testWidgets(
+    'renders distinct failure views for timeout, blocked, and malformed',
+    (tester) async {
+      await _pumpBookFlow(
+        tester,
+        aiOutcome: FakeAiOutcome.timeout,
+        initialConsent: true,
+      );
+      await tester.tap(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('Response timed out'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
 
-    await _pumpBookFlow(
-      tester,
-      aiOutcome: FakeAiOutcome.safetyBlocked,
-      initialConsent: true,
-    );
-    await tester.tap(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Prompt blocked by safety filter'), findsOneWidget);
-    expect(find.text('Retry'), findsNothing);
+      await _pumpBookFlow(
+        tester,
+        aiOutcome: FakeAiOutcome.safetyBlocked,
+        initialConsent: true,
+      );
+      await tester.tap(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('Prompt blocked by safety filter'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
 
-    await _pumpBookFlow(
-      tester,
-      aiOutcome: FakeAiOutcome.malformedOutput,
-      initialConsent: true,
-    );
-    await tester.tap(find.text('Generate AI study summary'));
-    await tester.pumpAndSettle();
-    expect(find.text('Unreadable AI output'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
-  });
+      await _pumpBookFlow(
+        tester,
+        aiOutcome: FakeAiOutcome.malformedOutput,
+        initialConsent: true,
+      );
+      await tester.tap(find.text('Generate AI study summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unreadable AI output'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+    },
+  );
 }

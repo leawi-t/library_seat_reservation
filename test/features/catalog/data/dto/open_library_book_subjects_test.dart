@@ -20,7 +20,10 @@ void main() {
         'Computer science',
       ]).toDomain()!;
 
-      expect(book.subjectTags, ['Operating systems (Computers)', 'Computer science']);
+      expect(book.subjectTags, [
+        'Operating systems (Computers)',
+        'Computer science',
+      ]);
     });
 
     test('drops headings with accents or non-Latin letters', () {

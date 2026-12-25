@@ -22,8 +22,8 @@ final aiConsentProvider = Provider<bool>((ref) {
 
 final aiStudySummaryProvider =
     NotifierProvider<AiStudySummaryNotifier, AsyncValue<AiStudySummary?>>(
-  AiStudySummaryNotifier.new,
-);
+      AiStudySummaryNotifier.new,
+    );
 
 class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
   BookItem? _lastBook;
@@ -32,10 +32,7 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
   @override
   AsyncValue<AiStudySummary?> build() => const AsyncData(null);
 
-  Future<void> generate({
-    required BookItem book,
-    required String topic,
-  }) async {
+  Future<void> generate({required BookItem book, required String topic}) async {
     final trimmedTopic = topic.trim();
     if (trimmedTopic.isEmpty) return;
 

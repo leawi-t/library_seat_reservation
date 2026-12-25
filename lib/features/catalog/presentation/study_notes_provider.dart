@@ -13,8 +13,8 @@ final studyNoteRepositoryProvider = Provider<StudyNoteRepository>((ref) {
 
 final studyNotesProvider =
     AsyncNotifierProvider<StudyNotesNotifier, List<StudyNote>>(
-  StudyNotesNotifier.new,
-);
+      StudyNotesNotifier.new,
+    );
 
 class StudyNotesNotifier extends AsyncNotifier<List<StudyNote>> {
   @override

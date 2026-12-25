@@ -124,10 +124,9 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> {
 
     if (!hasConsent && service.sendsDataOffDevice) return;
 
-    ref.read(aiStudySummaryProvider.notifier).generate(
-          book: widget.book,
-          topic: topic,
-        );
+    ref
+        .read(aiStudySummaryProvider.notifier)
+        .generate(book: widget.book, topic: topic);
     context.go(AppRoutes.aiSummary(widget.book.isbn, topic: topic));
   }
 
@@ -211,10 +210,7 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> {
               ),
             ),
             const Divider(height: AppTheme.spacingXl),
-            Text(
-              'Study topic for AI summary',
-              style: textTheme.titleMedium,
-            ),
+            Text('Study topic for AI summary', style: textTheme.titleMedium),
             const SizedBox(height: AppTheme.spacingSm),
             TextField(
               controller: _topicController,
