@@ -36,8 +36,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          dart format --output=none --set-exit-if-changed \
-            $(git ls-files '*.dart' | grep -vE '\.(g|freezed)\.dart$')
+          git ls-files '*.dart' | grep -vE '\.(g|freezed)\.dart$' | xargs -r dart format --output=none --set-exit-if-changed
 
       - name: Analyse
         run: flutter analyze --fatal-infos
@@ -48,7 +47,9 @@ jobs:
       - name: Check coverage
         run: |
           sudo apt-get update && sudo apt-get install -y lcov
-          lcov --remove coverage/lcov.info '*.g.dart' '*.freezed.dart' -o coverage/lcov.filtered.info --quiet
+          lcov --remove coverage/lcov.info '*.g.dart' '*.freezed.dart' \
+            --ignore-errors unused \
+            -o coverage/lcov.filtered.info --quiet
           percent=$(lcov --summary coverage/lcov.filtered.info 2>&1 | awk '/lines/ { gsub("%", "", $2); print $2 }')
           echo "Line coverage: $percent%"
           awk -v p="$percent" 'BEGIN { exit (p >= 60) ? 0 : 1 }' || {
