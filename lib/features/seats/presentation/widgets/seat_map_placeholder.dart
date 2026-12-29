@@ -54,11 +54,16 @@ class SeatMapPlaceholder extends StatelessWidget {
             Positioned(
               left: AppSpacing.md,
               bottom: AppSpacing.sm,
-              child: Text(
-                '[ photo / floor map ]',
-                style: textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontStyle: FontStyle.italic,
+              child: Semantics(
+                label: 'Floor map preview for seat ${seat.code}',
+                child: ExcludeSemantics(
+                  child: Text(
+                    '[ photo / floor map ]',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                 ),
               ),
             ),
