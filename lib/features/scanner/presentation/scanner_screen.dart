@@ -107,6 +107,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                 },
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
+                  labelText: isDesk ? 'Desk code' : 'Book ISBN',
                   hintText: isDesk ? 'e.g. A-101' : 'e.g. 978...',
                   errorText: state.errorMessage,
                 ),
