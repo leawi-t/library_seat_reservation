@@ -51,7 +51,15 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBogCOM8tp7glw0dOOJ8PbAPaNOm1oeQhQ',
-    appId: '1:1053637895129:android:d63faa7bcdc6712f7e6fc8',
+    appId: '1:1053637895129:android:2e9bd35bccd538917e6fc8',
+    messagingSenderId: '1053637895129',
+    projectId: 'library-seat-reservation-e3e65',
+    storageBucket: 'library-seat-reservation-e3e65.firebasestorage.app',
+  );
+
+  static const FirebaseOptions androidDev = FirebaseOptions(
+    apiKey: 'AIzaSyBogCOM8tp7glw0dOOJ8PbAPaNOm1oeQhQ',
+    appId: '1:1053637895129:android:2d4eff74f17affdc7e6fc8',
     messagingSenderId: '1053637895129',
     projectId: 'library-seat-reservation-e3e65',
     storageBucket: 'library-seat-reservation-e3e65.firebasestorage.app',

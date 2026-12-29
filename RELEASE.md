@@ -7,8 +7,8 @@ A checked item means it has been verified against the current project or a recor
 
 ## 1. Identity
 
-- [ ] Replace the default Android application ID `com.example.library_seat_reservation` with the agreed production ID.
-- [ ] Update the Android Firebase app registration and configuration to match the production application ID.
+- [x] Replace the default Android application ID `com.example.library_seat_reservation` with the agreed production ID (`edu.aau.libspace` for `prod`, `edu.aau.libspace.dev` for `dev`).
+- [x] Update the Android Firebase app registration and configuration to match the production application ID (`google-services.json` and `lib/firebase_options.dart` include distinct `prod` and `dev` app IDs).
 - [x] Set the Android app display name to `LibSpace` in `AndroidManifest.xml` (via `@string/app_name` flavor resValues: `LibSpace Dev` / `LibSpace`).
 - [x] Confirm the release version and build number. Current value: `1.0.0+1`.
 - [ ] Verify that the launcher icon uses the approved LibSpace branding.
@@ -32,7 +32,7 @@ A checked item means it has been verified against the current project or a recor
 - [x] Run `flutter analyze --fatal-infos` and verify the result.
 - [x] Line coverage reported as 89.4% (1,892 / 2,116 lines) by `tool/coverage_summary.dart`.
 - [x] Automated accessibility tests passed for the Seats and Mine tabs, including 200% text scaling.
-- [x] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md` (Galaxy A36 5G, Android 17; retest pending for updated countdown semantics and real scanner once merged).
+- [ ] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md` (first pass completed on Galaxy A36 5G, Android 17; retest pending for updated countdown semantics and real scanner once merged).
 - [ ] Verify 200% text scaling on all relevant screens, not only the two automated test tabs.
 - [ ] Verify light and dark theme support, or document the decision to support only the light theme.
 - [ ] Review localization requirements. The current interface is English-only.
@@ -43,8 +43,8 @@ A checked item means it has been verified against the current project or a recor
 
 ## 4. Production build
 
-- [x] Configure production release signing with an approved keystore (reads `android/key.properties` when present; falls back to debug signing only when absent for CI).
-- [x] Verify that release builds no longer use the debug signing configuration (when `android/key.properties` is present).
+- [x] Configure production release signing with an approved keystore (reads `android/key.properties`; fails the build if absent instead of falling back to debug signing).
+- [x] Verify that release builds no longer use the debug signing configuration.
 - [ ] Back up the keystore securely in two separate locations.
 - [x] Keep the keystore and passwords out of Git (`.gitignore` covers `*.jks`, `*.keystore`, and `android/key.properties`).
 - [ ] Decide whether to enable release obfuscation and retain the corresponding debug symbols.
