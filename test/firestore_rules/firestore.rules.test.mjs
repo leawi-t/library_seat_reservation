@@ -35,12 +35,22 @@ beforeEach(async () => {
       hasPowerOutlet: true,
       isQuietZone: false,
       isAvailable: true,
+      reservedBy: null,
+    });
+    await setDoc(doc(db, 'seats', 'seat_b201'), {
+      id: 'seat_b201',
+      code: 'B-201',
+      floorArea: '2nd Floor - Window',
+      hasPowerOutlet: true,
+      isQuietZone: false,
+      isAvailable: false,
+      reservedBy: 'bob',
     });
     await setDoc(doc(db, 'reservations', 'res_bob'), {
       id: 'res_bob',
       userId: 'bob',
-      seatId: 'seat_a101',
-      seatCode: 'A-101',
+      seatId: 'seat_b201',
+      seatCode: 'B-201',
     });
     await setDoc(doc(db, 'studyNotes', 'note_bob'), {
       id: 'note_bob',
@@ -68,28 +78,70 @@ describe('firestore.rules', () => {
     const unauthDb = testEnv.unauthenticatedContext().firestore();
     await assertSucceeds(getDoc(doc(unauthDb, 'seats', 'seat_a101')));
     await assertFails(
-      updateDoc(doc(unauthDb, 'seats', 'seat_a101'), { isAvailable: false }),
+      updateDoc(doc(unauthDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'anon',
+      }),
     );
     await assertFails(
       setDoc(doc(unauthDb, 'seats', 'seat_new'), { code: 'Z-999' }),
     );
   });
 
-  it('allows signed-in users to update only availability fields on seats', async () => {
+  it('allows reserving a free seat only for self and releasing only own seat', async () => {
     const aliceDb = testEnv.authenticatedContext('alice').firestore();
-    await assertSucceeds(
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+
+    // Alice cannot spoof Bob when reserving a free seat.
+    await assertFails(
       updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
         isAvailable: false,
-        currentReservationId: 'res_alice',
+        reservedBy: 'bob',
       }),
     );
 
-    // Cannot tamper with seat metadata or create/delete seats.
+    // Alice cannot release Bob's reserved seat.
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_b201'), {
+        isAvailable: true,
+        reservedBy: null,
+      }),
+    );
+
+    // Alice can reserve a free seat for herself.
+    await assertSucceeds(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+      }),
+    );
+
+    // Alice can release her own reserved seat.
+    await assertSucceeds(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: true,
+        reservedBy: null,
+      }),
+    );
+
+    // Bob can release his own reserved seat.
+    await assertSucceeds(
+      updateDoc(doc(bobDb, 'seats', 'seat_b201'), {
+        isAvailable: true,
+        reservedBy: null,
+      }),
+    );
+
+    // Cannot tamper with seat metadata, unused fields, or create/delete seats.
     await assertFails(
       updateDoc(doc(aliceDb, 'seats', 'seat_a101'), { code: 'HACKED' }),
     );
     await assertFails(
-      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), { isAvailable: 'yes' }),
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+        currentReservationId: 'res_alice',
+      }),
     );
     await assertFails(
       setDoc(doc(aliceDb, 'seats', 'seat_new'), { code: 'Z-999' }),
@@ -99,24 +151,30 @@ describe('firestore.rules', () => {
 
   it('enforces owner-only access on reservations', async () => {
     const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
     const unauthDb = testEnv.unauthenticatedContext().firestore();
 
-    // Unauthenticated cannot read or create.
     await assertFails(getDoc(doc(unauthDb, 'reservations', 'res_bob')));
     await assertFails(
       setDoc(doc(unauthDb, 'reservations', 'res_anon'), { userId: 'anon' }),
     );
 
-    // Alice cannot read or modify Bob's reservation, or spoof Bob's userId.
     await assertFails(getDoc(doc(aliceDb, 'reservations', 'res_bob')));
     await assertFails(
       updateDoc(doc(aliceDb, 'reservations', 'res_bob'), { status: 'cancelled' }),
     );
     await assertFails(
+      updateDoc(doc(bobDb, 'reservations', 'res_bob'), { userId: 'alice' }),
+    );
+    await assertFails(
       setDoc(doc(aliceDb, 'reservations', 'res_spoof'), { userId: 'bob' }),
     );
 
-    // Alice can create, read, and delete her own reservation.
+    await assertSucceeds(
+      updateDoc(doc(bobDb, 'reservations', 'res_bob'), {
+        status: 'cancelled',
+      }),
+    );
     await assertSucceeds(
       setDoc(doc(aliceDb, 'reservations', 'res_alice'), {
         id: 'res_alice',
@@ -130,12 +188,21 @@ describe('firestore.rules', () => {
 
   it('enforces owner-only access on studyNotes', async () => {
     const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
 
     await assertFails(getDoc(doc(aliceDb, 'studyNotes', 'note_bob')));
+    await assertFails(
+      updateDoc(doc(bobDb, 'studyNotes', 'note_bob'), { userId: 'alice' }),
+    );
     await assertFails(
       setDoc(doc(aliceDb, 'studyNotes', 'note_spoof'), { userId: 'bob' }),
     );
 
+    await assertSucceeds(
+      updateDoc(doc(bobDb, 'studyNotes', 'note_bob'), {
+        bookTitle: 'Revised title',
+      }),
+    );
     await assertSucceeds(
       setDoc(doc(aliceDb, 'studyNotes', 'note_alice'), {
         id: 'note_alice',

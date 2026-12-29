@@ -5,11 +5,16 @@ import 'package:library_seat_reservation/features/seats/data/firestore_seat_repo
 void main() {
   group('FirestoreSeatRepository', () {
     late FakeFirebaseFirestore firestore;
+    late String? activeUserId;
     late FirestoreSeatRepository repository;
 
     setUp(() async {
       firestore = FakeFirebaseFirestore();
-      repository = FirestoreSeatRepository(firestore: firestore);
+      activeUserId = 'alice';
+      repository = FirestoreSeatRepository(
+        firestore: firestore,
+        currentUserId: () => activeUserId,
+      );
 
       await firestore.collection('seats').doc('seat_a101').set({
         'id': 'seat_a101',
@@ -18,6 +23,7 @@ void main() {
         'hasPowerOutlet': false,
         'isQuietZone': false,
         'isAvailable': true,
+        'reservedBy': null,
       });
       await firestore.collection('seats').doc('seat_b201').set({
         'id': 'seat_b201',
@@ -26,6 +32,7 @@ void main() {
         'hasPowerOutlet': true,
         'isQuietZone': false,
         'isAvailable': true,
+        'reservedBy': null,
       });
     });
 
@@ -50,13 +57,17 @@ void main() {
     );
 
     test(
-      'reserveSeat and releaseSeat update availability in Firestore',
+      'reserveSeat and releaseSeat enforce owner and update Firestore',
       () async {
         final reserved = await repository.reserveSeat('seat_b201');
         expect(reserved.isAvailable, isFalse);
 
-        final afterReserve = await repository.getSeatById('seat_b201');
-        expect(afterReserve!.isAvailable, isFalse);
+        final docAfterReserve = await firestore
+            .collection('seats')
+            .doc('seat_b201')
+            .get();
+        expect(docAfterReserve.data()?['isAvailable'], isFalse);
+        expect(docAfterReserve.data()?['reservedBy'], 'alice');
 
         // Reserving an already reserved seat throws StateError.
         await expectLater(
@@ -64,11 +75,40 @@ void main() {
           throwsStateError,
         );
 
+        // Another user cannot release Alice's reserved seat.
+        activeUserId = 'bob';
+        await expectLater(
+          () => repository.releaseSeat('seat_b201'),
+          throwsStateError,
+        );
+
+        // Alice can release her own seat.
+        activeUserId = 'alice';
         final released = await repository.releaseSeat('seat_b201');
         expect(released.isAvailable, isTrue);
 
-        final afterRelease = await repository.getSeatById('seat_b201');
-        expect(afterRelease!.isAvailable, isTrue);
+        final docAfterRelease = await firestore
+            .collection('seats')
+            .doc('seat_b201')
+            .get();
+        expect(docAfterRelease.data()?['isAvailable'], isTrue);
+        expect(docAfterRelease.data()?['reservedBy'], isNull);
+      },
+    );
+
+    test(
+      'reserveSeat and releaseSeat throw StateError when signed out',
+      () async {
+        activeUserId = null;
+
+        await expectLater(
+          () => repository.reserveSeat('seat_a101'),
+          throwsStateError,
+        );
+        await expectLater(
+          () => repository.releaseSeat('seat_a101'),
+          throwsStateError,
+        );
       },
     );
 

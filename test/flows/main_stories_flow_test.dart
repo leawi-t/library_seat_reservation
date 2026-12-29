@@ -2,6 +2,7 @@
 // End-to-end widget tests for the user stories in PROPOSAL.md section 5.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
 import 'package:library_seat_reservation/features/scanner/domain/camera_permission_status.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,11 @@ import '../support/prefs_support.dart';
 import 'support.dart';
 
 void main() {
+  const signedInUser = AppUser(
+    uid: 'dummy-user-id',
+    email: 'student@aau.edu.et',
+    displayName: 'Test Student',
+  );
   late SharedPreferences prefs;
   late InMemorySeatRepository seats;
 
@@ -25,7 +31,12 @@ void main() {
   }
 
   testWidgets('stories 1, 2, 7: filter, reserve, then cancel', (tester) async {
-    await pumpApp(tester, prefs: prefs, seats: seats);
+    await pumpApp(
+      tester,
+      prefs: prefs,
+      seats: seats,
+      signedInUser: signedInUser,
+    );
 
     await tapAndSettle(tester, find.text('Power Outlet'));
     expect(find.text('A-101'), findsNothing);
@@ -50,10 +61,20 @@ void main() {
   testWidgets('story 2: the booking is still shown after a restart', (
     tester,
   ) async {
-    await pumpApp(tester, prefs: prefs, seats: seats);
+    await pumpApp(
+      tester,
+      prefs: prefs,
+      seats: seats,
+      signedInUser: signedInUser,
+    );
     await bookA102(tester);
 
-    await pumpApp(tester, prefs: await simulateRestart(prefs), seats: seats);
+    await pumpApp(
+      tester,
+      prefs: await simulateRestart(prefs),
+      seats: seats,
+      signedInUser: signedInUser,
+    );
     await openTab(tester, 'Mine');
 
     expect(find.text('Seat A-102'), findsOneWidget);
@@ -62,7 +83,12 @@ void main() {
   testWidgets('a second booking is refused while one is active', (
     tester,
   ) async {
-    await pumpApp(tester, prefs: prefs, seats: seats);
+    await pumpApp(
+      tester,
+      prefs: prefs,
+      seats: seats,
+      signedInUser: signedInUser,
+    );
     await bookA102(tester);
 
     // The first tap returns to the tab, the second goes to its root.
@@ -76,6 +102,19 @@ void main() {
       findsOneWidget,
     );
     expect((await seats.getSeatById('seat_a101'))!.isAvailable, isTrue);
+  });
+
+  testWidgets('guest booking shows sign-in prompt and keeps seat free', (
+    tester,
+  ) async {
+    await pumpApp(tester, prefs: prefs, seats: seats);
+    await bookA102(tester);
+
+    expect(
+      find.text('Please sign in under Mine → Account to reserve a seat.'),
+      findsOneWidget,
+    );
+    expect((await seats.getSeatById('seat_a102'))!.isAvailable, isTrue);
   });
 
   testWidgets('story 3: a typed or scanned desk code opens the seat', (

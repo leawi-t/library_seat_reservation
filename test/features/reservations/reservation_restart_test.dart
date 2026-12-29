@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/core/providers/clock_provider.dart';
+import 'package:library_seat_reservation/features/auth/data/in_memory_auth_repository.dart';
+import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
+import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/domain/reservation.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/reservations_provider.dart';
@@ -31,6 +34,14 @@ void main() {
     return ProviderContainer(
       retry: (retryCount, error) => null,
       overrides: [
+        authRepositoryProvider.overrideWithValue(
+          InMemoryAuthRepository(
+            initialUser: const AppUser(
+              uid: 'dummy-user-id',
+              email: 'student@aau.edu.et',
+            ),
+          ),
+        ),
         reservationRepositoryProvider.overrideWithValue(
           SharedPrefsReservationRepository(prefs),
         ),
@@ -115,6 +126,14 @@ void main() {
     final otherUser = ProviderContainer(
       retry: (retryCount, error) => null,
       overrides: [
+        authRepositoryProvider.overrideWithValue(
+          InMemoryAuthRepository(
+            initialUser: const AppUser(
+              uid: 'dummy-user-id',
+              email: 'student@aau.edu.et',
+            ),
+          ),
+        ),
         reservationRepositoryProvider.overrideWithValue(
           SharedPrefsReservationRepository(await simulateRestart(prefs)),
         ),
