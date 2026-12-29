@@ -123,29 +123,35 @@ void main() {
     },
   );
 
-  test('guest booking returns signInRequired and leaves seat available', () async {
-    final seatRepository = InMemorySeatRepository(
-      initialSeats: const [seatB01],
-    );
-    final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
-        seatRepositoryProvider.overrideWithValue(seatRepository),
-        reservationRepositoryProvider.overrideWithValue(
-          InMemoryReservationRepository(),
-        ),
-        clockProvider.overrideWithValue(() => now),
-      ],
-    );
-    addTearDown(container.dispose);
+  test(
+    'guest booking returns signInRequired and leaves seat available',
+    () async {
+      final seatRepository = InMemorySeatRepository(
+        initialSeats: const [seatB01],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+          seatRepositoryProvider.overrideWithValue(seatRepository),
+          reservationRepositoryProvider.overrideWithValue(
+            InMemoryReservationRepository(),
+          ),
+          clockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    final notifier = container.read(myReservationsProvider.notifier);
-    final draft = BookingDraft(startTime: now, durationHours: 2);
+      final notifier = container.read(myReservationsProvider.notifier);
+      final draft = BookingDraft(startTime: now, durationHours: 2);
 
-    expect(
-      await notifier.reserve(seat: seatB01, draft: draft),
-      BookingFailure.signInRequired,
-    );
-    expect((await seatRepository.getSeatById('seat-b01'))?.isAvailable, isTrue);
-  });
+      expect(
+        await notifier.reserve(seat: seatB01, draft: draft),
+        BookingFailure.signInRequired,
+      );
+      expect(
+        (await seatRepository.getSeatById('seat-b01'))?.isAvailable,
+        isTrue,
+      );
+    },
+  );
 }
