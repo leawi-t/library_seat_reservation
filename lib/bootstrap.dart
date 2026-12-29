@@ -25,15 +25,13 @@ enum AppFlavor { dev, prod }
 
 Future<void> bootstrap({required AppFlavor flavor}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   if (flavor == AppFlavor.dev) {
     final emulatorHost =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-            ? '10.0.2.2'
-            : 'localhost';
+        ? '10.0.2.2'
+        : 'localhost';
     await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
   }

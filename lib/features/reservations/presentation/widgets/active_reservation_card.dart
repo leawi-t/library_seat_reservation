@@ -119,9 +119,7 @@ class ActiveReservationCard extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: countdown?.progress ?? 0,
-              ),
+              child: LinearProgressIndicator(value: countdown?.progress ?? 0),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
