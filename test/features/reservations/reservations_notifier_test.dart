@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:library_seat_reservation/core/providers/clock_provider.dart';
+import 'package:library_seat_reservation/features/auth/data/in_memory_auth_repository.dart';
+import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
+import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/reservations/data/in_memory_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/domain/booking_failure.dart';
 import 'package:library_seat_reservation/features/reservations/domain/reservation.dart';
-import 'package:library_seat_reservation/core/providers/clock_provider.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/reservations_provider.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:library_seat_reservation/features/seats/domain/booking_draft.dart';
@@ -35,6 +38,14 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
+        authRepositoryProvider.overrideWithValue(
+          InMemoryAuthRepository(
+            initialUser: const AppUser(
+              uid: 'dummy-user-id',
+              email: 'student@aau.edu.et',
+            ),
+          ),
+        ),
         seatRepositoryProvider.overrideWithValue(seatRepository),
         reservationRepositoryProvider.overrideWithValue(
           InMemoryReservationRepository(),
@@ -78,5 +89,63 @@ void main() {
       await notifier.reserve(seat: seatB02, draft: draft),
       BookingFailure.seatUnavailable,
     );
+  });
+
+  test(
+    'guest booking returns signInRequired and leaves seat available',
+    () async {
+      final seatRepository = InMemorySeatRepository(
+        initialSeats: const [seatB01],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+          seatRepositoryProvider.overrideWithValue(seatRepository),
+          reservationRepositoryProvider.overrideWithValue(
+            InMemoryReservationRepository(),
+          ),
+          clockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(myReservationsProvider.notifier);
+      final draft = BookingDraft(startTime: now, durationHours: 2);
+
+      expect(
+        await notifier.reserve(seat: seatB01, draft: draft),
+        BookingFailure.signInRequired,
+      );
+      expect(
+        (await seatRepository.getSeatById('seat-b01'))?.isAvailable,
+        isTrue,
+      );
+    },
+  );
+
+  test('guest booking returns signInRequired and leaves seat available', () async {
+    final seatRepository = InMemorySeatRepository(
+      initialSeats: const [seatB01],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+        seatRepositoryProvider.overrideWithValue(seatRepository),
+        reservationRepositoryProvider.overrideWithValue(
+          InMemoryReservationRepository(),
+        ),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(myReservationsProvider.notifier);
+    final draft = BookingDraft(startTime: now, durationHours: 2);
+
+    expect(
+      await notifier.reserve(seat: seatB01, draft: draft),
+      BookingFailure.signInRequired,
+    );
+    expect((await seatRepository.getSeatById('seat-b01'))?.isAvailable, isTrue);
   });
 }

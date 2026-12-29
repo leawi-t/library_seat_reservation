@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/app.dart';
 import 'package:library_seat_reservation/core/providers/clock_provider.dart';
 import 'package:library_seat_reservation/features/auth/data/in_memory_auth_repository.dart';
+import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
 import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/catalog/data/shared_prefs_study_note_repository.dart';
 import 'package:library_seat_reservation/features/catalog/presentation/study_notes_provider.dart';
@@ -30,6 +31,7 @@ Future<void> pumpApp(
   required SharedPreferences prefs,
   required InMemorySeatRepository seats,
   CameraPermissionStatus camera = CameraPermissionStatus.granted,
+  AppUser? signedInUser,
 }) async {
   // Tall phone, so flows do not depend on scroll positions.
   tester.view.physicalSize = const Size(420, 1600);
@@ -43,7 +45,9 @@ Future<void> pumpApp(
       key: UniqueKey(),
       overrides: [
         clockProvider.overrideWithValue(() => fixedNow),
-        authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+        authRepositoryProvider.overrideWithValue(
+          InMemoryAuthRepository(initialUser: signedInUser),
+        ),
         seatRepositoryProvider.overrideWithValue(seats),
         reservationRepositoryProvider.overrideWithValue(
           SharedPrefsReservationRepository(prefs),

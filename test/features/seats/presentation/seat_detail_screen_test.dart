@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:library_seat_reservation/core/theme/app_theme.dart';
+import 'package:library_seat_reservation/features/auth/data/in_memory_auth_repository.dart';
+import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
+import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/reservations/data/in_memory_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/domain/reservation.dart';
@@ -115,6 +118,14 @@ void main() {
       ProviderScope(
         retry: (retryCount, error) => null, // no automatic retries in tests
         overrides: [
+          authRepositoryProvider.overrideWithValue(
+            InMemoryAuthRepository(
+              initialUser: const AppUser(
+                uid: 'dummy-user-id',
+                email: 'student@aau.edu.et',
+              ),
+            ),
+          ),
           seatRepositoryProvider.overrideWithValue(seats),
           reservationRepositoryProvider.overrideWithValue(
             reservations ?? InMemoryReservationRepository(),
