@@ -6,7 +6,7 @@
 - **Android version:** 17
 - **Platforms tested:** Android only (no iOS device available)
 - **Screens covered by automated tests:** Seat Browser and My reservations (Mine tab)
-- **Manual TalkBack audit:** Complete
+- **Manual TalkBack audit:** In progress (first pass done on Galaxy A36 5G; countdown retest pending)
 
 ## Automated accessibility checks
 
@@ -40,7 +40,7 @@ Seat availability is represented with text labels such as "Available" and "Reser
 
 ## Manual TalkBack audit
 
-**Status: Complete** (Galaxy A36 5G, Android 17; iOS not tested — no device available)
+**Status: In progress** (Galaxy A36 5G, Android 17 — countdown semantics fix awaiting on-device retest; iOS not tested, no device available)
 
 - Enabled Android TalkBack and tested Seat Browser, Seat Detail, Scanner, Catalog, and My reservations.
 - Verified maximum system text size caused no layout overflow on device.
