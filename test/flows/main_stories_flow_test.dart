@@ -150,9 +150,6 @@ void main() {
     for (var i = 0; i < 50 && noMatch.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    debugPrint(
-      'Box: ${tester.widget<TextField>(find.byType(TextField)).controller?.text}',
-    );
     expect(noMatch, findsOneWidget);
   });
 
