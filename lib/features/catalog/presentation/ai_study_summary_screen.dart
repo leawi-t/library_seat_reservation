@@ -62,9 +62,16 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
   }
 
   Future<void> _confirmAndSave() async {
-    final saved = await ref
-        .read(aiStudySummaryProvider.notifier)
-        .confirmAndSave();
+    final bool saved;
+    try {
+      saved = await ref.read(aiStudySummaryProvider.notifier).confirmAndSave();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save the note. Try again.')),
+      );
+      return;
+    }
     if (!mounted) return;
     if (saved) {
       // Captured now: this screen is replaced right below, but the snackbar
