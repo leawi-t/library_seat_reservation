@@ -146,9 +146,14 @@ void main() {
 
     await tapAndSettle(tester, find.byTooltip('Back to catalog'));
     await tester.enterText(find.byType(TextField), 'zzzz');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    expect(find.text('No books match "zzzz".'), findsOneWidget);
+    final noMatch = find.text('No books match "zzzz".');
+    for (var i = 0; i < 50 && noMatch.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    debugPrint(
+      'Box: ${tester.widget<TextField>(find.byType(TextField)).controller?.text}',
+    );
+    expect(noMatch, findsOneWidget);
   });
 
   testWidgets('story 6: consent, generate, save, reopen and delete a note', (
