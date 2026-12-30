@@ -8,13 +8,16 @@ class FirestoreSeatRepository implements SeatRepository {
   FirestoreSeatRepository({
     FirebaseFirestore? firestore,
     String? Function()? currentUserId,
+    DateTime Function()? clock,
     this.collectionPath = 'seats',
   }) : _firestore = firestore ?? FirebaseFirestore.instance,
        _currentUserId =
-           currentUserId ?? (() => FirebaseAuth.instance.currentUser?.uid);
+           currentUserId ?? (() => FirebaseAuth.instance.currentUser?.uid),
+       _clock = clock ?? DateTime.now;
 
   final FirebaseFirestore _firestore;
   final String? Function() _currentUserId;
+  final DateTime Function() _clock;
   final String collectionPath;
 
   CollectionReference<Map<String, dynamic>> get _seatsRef =>
@@ -23,7 +26,9 @@ class FirestoreSeatRepository implements SeatRepository {
   @override
   Future<List<Seat>> getSeats() async {
     final snapshot = await _seatsRef.orderBy('code').get();
-    return snapshot.docs.map((doc) => _fromDoc(doc)).toList(growable: false);
+    return snapshot.docs
+        .map((doc) => _normalizeExpiry(_fromDoc(doc)))
+        .toList(growable: false);
   }
 
   @override
@@ -32,14 +37,21 @@ class FirestoreSeatRepository implements SeatRepository {
     if (!doc.exists || doc.data() == null) {
       return null;
     }
-    return _fromDoc(doc);
+    return _normalizeExpiry(_fromDoc(doc));
   }
 
   @override
-  Future<Seat> reserveSeat(String id) async {
+  Future<Seat> reserveSeat(String id, {required DateTime until}) async {
     final uid = _currentUserId();
     if (uid == null) {
       throw StateError('Sign in required to reserve a seat.');
+    }
+    if (!until.isAfter(_clock())) {
+      throw ArgumentError.value(
+        until,
+        'until',
+        'Reservation expiry must be in the future.',
+      );
     }
 
     return _firestore.runTransaction((transaction) async {
@@ -50,12 +62,16 @@ class FirestoreSeatRepository implements SeatRepository {
       }
 
       final seat = _fromDoc(snapshot);
-      if (!seat.isAvailable) {
+      if (!seat.isFreeAt(_clock())) {
         throw StateError('Seat ${seat.code} is already reserved.');
       }
 
-      transaction.update(docRef, {'isAvailable': false, 'reservedBy': uid});
-      return seat.copyWith(isAvailable: false);
+      transaction.update(docRef, {
+        'isAvailable': false,
+        'reservedBy': uid,
+        'reservedUntil': Timestamp.fromDate(until),
+      });
+      return seat.copyWith(isAvailable: false, reservedUntil: until);
     });
   }
 
@@ -83,14 +99,29 @@ class FirestoreSeatRepository implements SeatRepository {
         throw StateError('Cannot release a seat reserved by another user.');
       }
 
-      transaction.update(docRef, {'isAvailable': true, 'reservedBy': null});
-      return seat.copyWith(isAvailable: true);
+      transaction.update(docRef, {
+        'isAvailable': true,
+        'reservedBy': null,
+        'reservedUntil': null,
+      });
+      return seat.copyWith(isAvailable: true, reservedUntil: null);
     });
+  }
+
+  Seat _normalizeExpiry(Seat seat) {
+    if (!seat.isAvailable && seat.isFreeAt(_clock())) {
+      return seat.copyWith(isAvailable: true, reservedUntil: null);
+    }
+    return seat;
   }
 
   Seat _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = Map<String, dynamic>.from(doc.data()!);
     data['id'] ??= doc.id;
+    final rawUntil = data['reservedUntil'];
+    if (rawUntil is Timestamp) {
+      data['reservedUntil'] = rawUntil.toDate().toIso8601String();
+    }
     return Seat.fromJson(data);
   }
 }

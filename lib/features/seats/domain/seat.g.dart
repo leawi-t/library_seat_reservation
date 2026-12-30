@@ -14,6 +14,9 @@ _Seat _$SeatFromJson(Map<String, dynamic> json) => _Seat(
   isQuietZone: json['isQuietZone'] as bool,
   isAvailable: json['isAvailable'] as bool,
   currentReservationId: json['currentReservationId'] as String?,
+  reservedUntil: json['reservedUntil'] == null
+      ? null
+      : DateTime.parse(json['reservedUntil'] as String),
 );
 
 Map<String, dynamic> _$SeatToJson(_Seat instance) => <String, dynamic>{
@@ -24,4 +27,5 @@ Map<String, dynamic> _$SeatToJson(_Seat instance) => <String, dynamic>{
   'isQuietZone': instance.isQuietZone,
   'isAvailable': instance.isAvailable,
   'currentReservationId': instance.currentReservationId,
+  'reservedUntil': instance.reservedUntil?.toIso8601String(),
 };

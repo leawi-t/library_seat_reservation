@@ -61,7 +61,10 @@ class ReservationsNotifier extends AsyncNotifier<List<Reservation>> {
     final seatRepository = ref.read(seatRepositoryProvider);
     final Seat reservedSeat;
     try {
-      reservedSeat = await seatRepository.reserveSeat(seat.id);
+      reservedSeat = await seatRepository.reserveSeat(
+        seat.id,
+        until: draft.endTime,
+      );
     } on StateError {
       return BookingFailure.seatUnavailable;
     }

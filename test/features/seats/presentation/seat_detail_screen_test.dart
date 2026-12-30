@@ -262,5 +262,21 @@ void main() {
       expect(find.text('Reservations page'), findsNothing);
       expect((await seats.getSeatById('seat-b01'))?.isAvailable, isTrue);
     });
+
+    testWidgets(
+      'already-reserved seat hides booking controls and reminder toggle',
+      (tester) async {
+        final reservedSeat = seatB01.copyWith(isAvailable: false);
+        await pumpDetail(
+          tester,
+          seats: InMemorySeatRepository(initialSeats: [reservedSeat]),
+        );
+
+        expect(find.text('This seat is currently reserved.'), findsOneWidget);
+        expect(find.text('Seat unavailable'), findsOneWidget);
+        expect(find.text('Duration'), findsNothing);
+        expect(find.textContaining('Remind me'), findsNothing);
+      },
+    );
   });
 }

@@ -26,7 +26,8 @@ class DelayedSeatRepository implements SeatRepository {
   Future<Seat?> getSeatById(String id) async => null;
 
   @override
-  Future<Seat> reserveSeat(String id) async => throw UnimplementedError();
+  Future<Seat> reserveSeat(String id, {required DateTime until}) async =>
+      throw UnimplementedError();
 
   @override
   Future<Seat> releaseSeat(String id) async => throw UnimplementedError();

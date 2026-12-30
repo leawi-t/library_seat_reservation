@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/features/seats/data/firestore_seat_repository.dart';
@@ -6,14 +7,17 @@ void main() {
   group('FirestoreSeatRepository', () {
     late FakeFirebaseFirestore firestore;
     late String? activeUserId;
+    late DateTime now;
     late FirestoreSeatRepository repository;
 
     setUp(() async {
       firestore = FakeFirebaseFirestore();
       activeUserId = 'alice';
+      now = DateTime.utc(2026, 12, 30, 12);
       repository = FirestoreSeatRepository(
         firestore: firestore,
         currentUserId: () => activeUserId,
+        clock: () => now,
       );
 
       await firestore.collection('seats').doc('seat_a101').set({
@@ -59,7 +63,11 @@ void main() {
     test(
       'reserveSeat and releaseSeat enforce owner and update Firestore',
       () async {
-        final reserved = await repository.reserveSeat('seat_b201');
+        final until = now.add(const Duration(hours: 2));
+        final reserved = await repository.reserveSeat(
+          'seat_b201',
+          until: until,
+        );
         expect(reserved.isAvailable, isFalse);
 
         final docAfterReserve = await firestore
@@ -68,10 +76,11 @@ void main() {
             .get();
         expect(docAfterReserve.data()?['isAvailable'], isFalse);
         expect(docAfterReserve.data()?['reservedBy'], 'alice');
+        expect(docAfterReserve.data()?['reservedUntil'], isA<Timestamp>());
 
         // Reserving an already reserved seat throws StateError.
         await expectLater(
-          () => repository.reserveSeat('seat_b201'),
+          () => repository.reserveSeat('seat_b201', until: until),
           throwsStateError,
         );
 
@@ -93,8 +102,23 @@ void main() {
             .get();
         expect(docAfterRelease.data()?['isAvailable'], isTrue);
         expect(docAfterRelease.data()?['reservedBy'], isNull);
+        expect(docAfterRelease.data()?['reservedUntil'], isNull);
       },
     );
+
+    test('reserveSeat rejects a past or current expiry', () async {
+      await expectLater(
+        () => repository.reserveSeat('seat_a101', until: now),
+        throwsA(isA<ArgumentError>()),
+      );
+      await expectLater(
+        () => repository.reserveSeat(
+          'seat_a101',
+          until: now.subtract(const Duration(minutes: 1)),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
 
     test(
       'reserveSeat and releaseSeat throw StateError when signed out',
@@ -102,7 +126,10 @@ void main() {
         activeUserId = null;
 
         await expectLater(
-          () => repository.reserveSeat('seat_a101'),
+          () => repository.reserveSeat(
+            'seat_a101',
+            until: now.add(const Duration(hours: 1)),
+          ),
           throwsStateError,
         );
         await expectLater(
@@ -114,7 +141,10 @@ void main() {
 
     test('reserveSeat throws StateError when seat does not exist', () async {
       await expectLater(
-        () => repository.reserveSeat('unknown'),
+        () => repository.reserveSeat(
+          'unknown',
+          until: now.add(const Duration(hours: 1)),
+        ),
         throwsStateError,
       );
     });
@@ -151,5 +181,42 @@ void main() {
         throwsStateError,
       );
     });
+
+    test(
+      'expired seat becomes available and can be re-reserved by another user',
+      () async {
+        final expiry = now.add(const Duration(hours: 1));
+        await repository.reserveSeat('seat_b201', until: expiry);
+
+        final docAfterReserve = await firestore
+            .collection('seats')
+            .doc('seat_b201')
+            .get();
+        expect(docAfterReserve.data()?['reservedUntil'], isA<Timestamp>());
+
+        // Still reserved before expiry.
+        final beforeExpiry = await repository.getSeatById('seat_b201');
+        expect(beforeExpiry!.isAvailable, isFalse);
+
+        // Advance clock past expiry: seat appears free and Bob can reserve it.
+        now = expiry.add(const Duration(minutes: 1));
+        final afterExpiry = await repository.getSeatById('seat_b201');
+        expect(afterExpiry!.isAvailable, isTrue);
+
+        activeUserId = 'bob';
+        final newExpiry = now.add(const Duration(hours: 2));
+        final rebooked = await repository.reserveSeat(
+          'seat_b201',
+          until: newExpiry,
+        );
+        expect(rebooked.isAvailable, isFalse);
+
+        final docAfterRebook = await firestore
+            .collection('seats')
+            .doc('seat_b201')
+            .get();
+        expect(docAfterRebook.data()?['reservedBy'], 'bob');
+      },
+    );
   });
 }

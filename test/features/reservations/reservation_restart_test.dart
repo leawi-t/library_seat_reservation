@@ -46,7 +46,10 @@ void main() {
           SharedPrefsReservationRepository(prefs),
         ),
         seatRepositoryProvider.overrideWithValue(
-          InMemorySeatRepository(initialSeats: const [seatB01]),
+          InMemorySeatRepository(
+            initialSeats: const [seatB01],
+            clock: () => at,
+          ),
         ),
         clockProvider.overrideWithValue(() => at),
       ],
