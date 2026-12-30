@@ -35,7 +35,17 @@ class StudyNoteDetailScreen extends ConsumerWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
-    await ref.read(studyNotesProvider.notifier).deleteNote(noteId);
+    try {
+      await ref.read(studyNotesProvider.notifier).deleteNote(noteId);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not delete the study note. Try again.'),
+        ),
+      );
+      return;
+    }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Study note deleted')));

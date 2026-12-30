@@ -10,6 +10,7 @@ import 'ai_study_provider.dart';
 import 'catalog_provider.dart';
 import 'widgets/ai_consent_dialog.dart';
 import 'widgets/availability_badge.dart';
+import 'widgets/book_catalog_error_view.dart';
 import 'widgets/book_cover_placeholder.dart';
 
 class BookDetailScreen extends ConsumerWidget {
@@ -32,18 +33,9 @@ class BookDetailScreen extends ConsumerWidget {
       ),
       body: bookAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Could not load book details.'),
-              const SizedBox(height: AppTheme.spacingSm),
-              FilledButton(
-                onPressed: () => ref.invalidate(bookDetailProvider(isbn)),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
+        error: (error, stackTrace) => BookCatalogErrorView(
+          error: error,
+          onRetry: () => ref.invalidate(bookDetailProvider(isbn)),
         ),
         data: (book) {
           if (book == null) {
@@ -121,8 +113,6 @@ class _BookDetailBodyState extends ConsumerState<_BookDetailBody> {
       ref.read(userPreferencesProvider.notifier).setAiConsent(true);
       hasConsent = true;
     }
-
-    if (!hasConsent && service.sendsDataOffDevice) return;
 
     ref
         .read(aiStudySummaryProvider.notifier)

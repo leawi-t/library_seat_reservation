@@ -1,4 +1,3 @@
-// Generated with Claude, reviewed and modified by <your name>.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
@@ -86,8 +85,8 @@ class GeminiAiStudyService implements AiStudyService {
     'title': book.title,
     'authors': book.authors,
     'subjects': book.subjectTags,
-    'topic': topic.length > _maxTopicLength
-        ? topic.substring(0, _maxTopicLength)
+    'topic': topic.runes.length > _maxTopicLength
+        ? String.fromCharCodes(topic.runes.take(_maxTopicLength))
         : topic,
   });
 }

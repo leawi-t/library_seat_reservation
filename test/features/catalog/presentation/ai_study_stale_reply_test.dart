@@ -1,4 +1,3 @@
-// Generated with Claude, reviewed and modified by <your name>.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

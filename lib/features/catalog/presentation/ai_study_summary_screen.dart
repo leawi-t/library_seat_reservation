@@ -6,9 +6,11 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../domain/ai_study_exception.dart';
 import '../domain/ai_study_summary.dart';
+import '../domain/book_item.dart';
 import 'ai_study_provider.dart';
 import 'catalog_provider.dart';
 import 'widgets/ai_generated_badge.dart';
+import 'widgets/book_catalog_error_view.dart';
 
 class AiStudySummaryScreen extends ConsumerStatefulWidget {
   const AiStudySummaryScreen({
@@ -27,6 +29,8 @@ class AiStudySummaryScreen extends ConsumerStatefulWidget {
 
 class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
   bool _requestedOnOpen = false;
+  bool _saving = false;
+  Object? _deepLinkError;
 
   @override
   void initState() {
@@ -49,8 +53,16 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
       return;
     }
 
-    final book = await ref.read(bookDetailProvider(widget.isbn).future);
+    final BookItem? book;
+    try {
+      book = await ref.read(bookDetailProvider(widget.isbn).future);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _deepLinkError = error);
+      return;
+    }
     if (!mounted || book == null) return;
+    setState(() => _deepLinkError = null);
     await ref
         .read(aiStudySummaryProvider.notifier)
         .generate(book: book, topic: topic);
@@ -62,17 +74,21 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
   }
 
   Future<void> _confirmAndSave() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final bool saved;
     try {
       saved = await ref.read(aiStudySummaryProvider.notifier).confirmAndSave();
     } catch (_) {
       if (!mounted) return;
+      setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not save the note. Try again.')),
       );
       return;
     }
     if (!mounted) return;
+    setState(() => _saving = false);
     if (saved) {
       // Captured now: this screen is replaced right below, but the snackbar
       // (and its View button) lives on after it.
@@ -106,7 +122,19 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: summaryAsync.when(
+          child: _deepLinkError != null
+              ? BookCatalogErrorView(
+                  error: _deepLinkError!,
+                  onRetry: () {
+                    setState(() {
+                      _deepLinkError = null;
+                      _requestedOnOpen = false;
+                    });
+                    ref.invalidate(bookDetailProvider(widget.isbn));
+                    _maybeGenerateFromDeepLink();
+                  },
+                )
+              : summaryAsync.when(
             loading: () => const Center(
               child: Padding(
                 padding: EdgeInsets.all(AppTheme.spacingLg),
@@ -152,6 +180,7 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
 
               return _SummaryPreviewBody(
                 summary: summary,
+                isSaving: _saving,
                 onDiscard: _discard,
                 onConfirmAndSave: _confirmAndSave,
               );
@@ -166,11 +195,13 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
 class _SummaryPreviewBody extends StatelessWidget {
   const _SummaryPreviewBody({
     required this.summary,
+    required this.isSaving,
     required this.onDiscard,
     required this.onConfirmAndSave,
   });
 
   final AiStudySummary summary;
+  final bool isSaving;
   final VoidCallback onDiscard;
   final VoidCallback onConfirmAndSave;
 
@@ -256,10 +287,22 @@ class _SummaryPreviewBody extends StatelessWidget {
           runSpacing: AppTheme.spacingSm,
           alignment: WrapAlignment.end,
           children: [
-            OutlinedButton(onPressed: onDiscard, child: const Text('Discard')),
+            OutlinedButton(
+              onPressed: isSaving ? null : onDiscard,
+              child: const Text('Discard'),
+            ),
             FilledButton(
-              onPressed: onConfirmAndSave,
-              child: const Text('Confirm & Save to Notes'),
+              onPressed: isSaving ? null : onConfirmAndSave,
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel: 'Saving study note',
+                      ),
+                    )
+                  : const Text('Confirm & Save to Notes'),
             ),
           ],
         ),
@@ -302,6 +345,12 @@ class _ErrorView extends StatelessWidget {
         e.message,
         e.canRetry,
       ),
+      AiConsentRequiredException e => (
+        Icons.privacy_tip_outlined,
+        'Consent required',
+        e.message,
+        e.canRetry,
+      ),
       AiMalformedOutputException e => (
         Icons.warning_amber_rounded,
         'Unreadable AI output',
@@ -317,7 +366,7 @@ class _ErrorView extends StatelessWidget {
       _ => (
         Icons.error_outline,
         'Could not generate summary',
-        error.toString(),
+        'Something went wrong. Please try again.',
         true,
       ),
     };

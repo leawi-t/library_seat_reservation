@@ -1,4 +1,3 @@
-// Generated with Claude, reviewed and modified by <your name>.
 import 'dart:convert';
 
 import '../../domain/ai_study_exception.dart';

@@ -53,7 +53,7 @@ void main() {
 
         final state = container.read(aiStudySummaryProvider);
         expect(state.hasError, isTrue);
-        expect(state.error, isA<AiSafetyBlockedException>());
+        expect(state.error, isA<AiConsentRequiredException>());
       },
     );
 

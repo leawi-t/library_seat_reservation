@@ -48,9 +48,7 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
     final hasConsent = ref.read(aiConsentProvider);
     if (service.sendsDataOffDevice && !hasConsent) {
       state = AsyncError(
-        const AiSafetyBlockedException(
-          'Consent is required before sending book details to Gemini.',
-        ),
+        const AiConsentRequiredException(),
         StackTrace.current,
       );
       return;
@@ -88,8 +86,12 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
   Future<bool> confirmAndSave() async {
     final summary = state.value;
     if (summary == null) return false;
+    final generation = _generation;
     await ref.read(studyNotesProvider.notifier).saveSummary(summary);
-    state = const AsyncData(null);
+    // Do not wipe a newer request or discard state started while saving.
+    if (generation == _generation) {
+      state = const AsyncData(null);
+    }
     return true;
   }
 }

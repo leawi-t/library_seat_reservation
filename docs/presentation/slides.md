@@ -45,7 +45,7 @@ flowchart TD
 - `routeFor()` validates camera frames without mutating error state; lifecycle listener refreshes permission after returning from Settings
 
 ## 7. Testing and process (1 min)
-- **224** unit/widget tests on `origin/main` (**233** after merging `feat/ai-gemini`'s 9 AI tests), plus 5 Firestore rules emulator suites and `integration_test/main_stories_test.dart` (9 main-story flows)
+- **224** unit/widget tests on `origin/main` (**234** after merging `feat/ai-gemini`'s 10 AI tests), plus 5 Firestore rules emulator suites and `integration_test/main_stories_test.dart` (9 main-story flows)
 - **89.6%** line coverage (1,970 / 2,199 lines, excluding generated files) from `coverage/lcov.info` — well above the 60% target
 - GitHub Actions CI (`ci.yml`): `build_runner` check, `dart format`, `flutter analyze --fatal-infos`, `flutter test --coverage`, 60% gate, Android emulator integration tests, debug APK build 
 - Feature branches, pull requests (#1–#23), peer review, merge commits keeping each member's history
