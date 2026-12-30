@@ -20,8 +20,10 @@ import 'package:library_seat_reservation/features/auth/domain/auth_exception.dar
 import 'package:library_seat_reservation/features/auth/domain/auth_repository.dart';
 import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/auth/presentation/widgets/auth_account_section.dart';
+import 'package:library_seat_reservation/features/catalog/data/dto/ai_study_response_dto.dart';
 import 'package:library_seat_reservation/features/catalog/data/dto/open_library_book_dto.dart';
 import 'package:library_seat_reservation/features/catalog/data/fake_ai_study_service.dart';
+import 'package:library_seat_reservation/features/catalog/data/gemini_ai_study_service.dart';
 import 'package:library_seat_reservation/features/catalog/data/in_memory_book_repository.dart';
 import 'package:library_seat_reservation/features/catalog/data/in_memory_campus_holdings.dart';
 import 'package:library_seat_reservation/features/catalog/data/in_memory_study_note_repository.dart';
