@@ -2,10 +2,12 @@ import '../domain/seat.dart';
 import '../domain/seat_repository.dart';
 
 class InMemorySeatRepository implements SeatRepository {
-  InMemorySeatRepository({List<Seat>? initialSeats})
-    : _seats = List<Seat>.of(initialSeats ?? _sampleSeats);
+  InMemorySeatRepository({List<Seat>? initialSeats, DateTime Function()? clock})
+    : _seats = List<Seat>.of(initialSeats ?? _sampleSeats),
+      _clock = clock ?? DateTime.now;
 
   final List<Seat> _seats;
+  final DateTime Function() _clock;
 
   static const List<Seat> _sampleSeats = [
     Seat(
@@ -90,16 +92,23 @@ class InMemorySeatRepository implements SeatRepository {
     ),
   ];
 
+  Seat _normalizeExpiry(Seat seat) {
+    if (!seat.isAvailable && seat.isFreeAt(_clock())) {
+      return seat.copyWith(isAvailable: true, reservedUntil: null);
+    }
+    return seat;
+  }
+
   @override
   Future<List<Seat>> getSeats() async {
-    return List<Seat>.unmodifiable(_seats);
+    return List<Seat>.unmodifiable(_seats.map(_normalizeExpiry));
   }
 
   @override
   Future<Seat?> getSeatById(String id) async {
     for (final seat in _seats) {
       if (seat.id == id) {
-        return seat;
+        return _normalizeExpiry(seat);
       }
     }
 
@@ -107,7 +116,15 @@ class InMemorySeatRepository implements SeatRepository {
   }
 
   @override
-  Future<Seat> reserveSeat(String id) async {
+  Future<Seat> reserveSeat(String id, {required DateTime until}) async {
+    if (!until.isAfter(_clock())) {
+      throw ArgumentError.value(
+        until,
+        'until',
+        'Reservation expiry must be in the future.',
+      );
+    }
+
     final index = _seats.indexWhere((seat) => seat.id == id);
 
     if (index == -1) {
@@ -116,11 +133,14 @@ class InMemorySeatRepository implements SeatRepository {
 
     final seat = _seats[index];
 
-    if (!seat.isAvailable) {
+    if (!seat.isFreeAt(_clock())) {
       throw StateError('Seat ${seat.code} is already reserved.');
     }
 
-    final reservedSeat = seat.copyWith(isAvailable: false);
+    final reservedSeat = seat.copyWith(
+      isAvailable: false,
+      reservedUntil: until,
+    );
 
     _seats[index] = reservedSeat;
 
@@ -138,6 +158,7 @@ class InMemorySeatRepository implements SeatRepository {
     final releasedSeat = _seats[index].copyWith(
       isAvailable: true,
       currentReservationId: null,
+      reservedUntil: null,
     );
 
     _seats[index] = releasedSeat;

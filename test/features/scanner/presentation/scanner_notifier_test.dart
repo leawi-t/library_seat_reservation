@@ -29,7 +29,7 @@ class TestSeatRepository implements SeatRepository {
   }
 
   @override
-  Future<Seat> reserveSeat(String id) async {
+  Future<Seat> reserveSeat(String id, {required DateTime until}) async {
     throw UnimplementedError();
   }
 

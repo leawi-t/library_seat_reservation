@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Seat {
 
- String get id; String get code; String get floorArea; bool get hasPowerOutlet; bool get isQuietZone; bool get isAvailable; String? get currentReservationId;
+ String get id; String get code; String get floorArea; bool get hasPowerOutlet; bool get isQuietZone; bool get isAvailable; String? get currentReservationId; DateTime? get reservedUntil;
 /// Create a copy of Seat
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SeatCopyWith<Seat> get copyWith => _$SeatCopyWithImpl<Seat>(this as Seat, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Seat;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Seat&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.floorArea, _this.floorArea) || other.floorArea == _this.floorArea)&&(identical(other.hasPowerOutlet, _this.hasPowerOutlet) || other.hasPowerOutlet == _this.hasPowerOutlet)&&(identical(other.isQuietZone, _this.isQuietZone) || other.isQuietZone == _this.isQuietZone)&&(identical(other.isAvailable, _this.isAvailable) || other.isAvailable == _this.isAvailable)&&(identical(other.currentReservationId, _this.currentReservationId) || other.currentReservationId == _this.currentReservationId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Seat&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.floorArea, _this.floorArea) || other.floorArea == _this.floorArea)&&(identical(other.hasPowerOutlet, _this.hasPowerOutlet) || other.hasPowerOutlet == _this.hasPowerOutlet)&&(identical(other.isQuietZone, _this.isQuietZone) || other.isQuietZone == _this.isQuietZone)&&(identical(other.isAvailable, _this.isAvailable) || other.isAvailable == _this.isAvailable)&&(identical(other.currentReservationId, _this.currentReservationId) || other.currentReservationId == _this.currentReservationId)&&(identical(other.reservedUntil, _this.reservedUntil) || other.reservedUntil == _this.reservedUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Seat;
-  return Object.hash(runtimeType,_this.id,_this.code,_this.floorArea,_this.hasPowerOutlet,_this.isQuietZone,_this.isAvailable,_this.currentReservationId);
+  return Object.hash(runtimeType,_this.id,_this.code,_this.floorArea,_this.hasPowerOutlet,_this.isQuietZone,_this.isAvailable,_this.currentReservationId,_this.reservedUntil);
 }
 
 @override
 String toString() {
   final _this = this as Seat;
-  return 'Seat(id: ${_this.id}, code: ${_this.code}, floorArea: ${_this.floorArea}, hasPowerOutlet: ${_this.hasPowerOutlet}, isQuietZone: ${_this.isQuietZone}, isAvailable: ${_this.isAvailable}, currentReservationId: ${_this.currentReservationId})';
+  return 'Seat(id: ${_this.id}, code: ${_this.code}, floorArea: ${_this.floorArea}, hasPowerOutlet: ${_this.hasPowerOutlet}, isQuietZone: ${_this.isQuietZone}, isAvailable: ${_this.isAvailable}, currentReservationId: ${_this.currentReservationId}, reservedUntil: ${_this.reservedUntil})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SeatCopyWith<$Res>  {
   factory $SeatCopyWith(Seat value, $Res Function(Seat) _then) = _$SeatCopyWithImpl;
 @useResult
 $Res call({
- String id, String code, String floorArea, bool hasPowerOutlet, bool isQuietZone, bool isAvailable, String? currentReservationId
+ String id, String code, String floorArea, bool hasPowerOutlet, bool isQuietZone, bool isAvailable, String? currentReservationId, DateTime? reservedUntil
 });
 
 
@@ -71,7 +71,7 @@ class _$SeatCopyWithImpl<$Res>
 
 /// Create a copy of Seat
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? code = null,Object? floorArea = null,Object? hasPowerOutlet = null,Object? isQuietZone = null,Object? isAvailable = null,Object? currentReservationId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? code = null,Object? floorArea = null,Object? hasPowerOutlet = null,Object? isQuietZone = null,Object? isAvailable = null,Object? currentReservationId = freezed,Object? reservedUntil = freezed,}) {
   return _then(Seat(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as String,hasPowerOutlet: null == hasPowerOutlet ? _self.hasPowerOutlet : hasPow
 as bool,isQuietZone: null == isQuietZone ? _self.isQuietZone : isQuietZone // ignore: cast_nullable_to_non_nullable
 as bool,isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
 as bool,currentReservationId: freezed == currentReservationId ? _self.currentReservationId : currentReservationId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,reservedUntil: freezed == reservedUntil ? _self.reservedUntil : reservedUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId,  DateTime? reservedUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Seat() when $default != null:
-return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId);case _:
+return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId,_that.reservedUntil);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.i
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId,  DateTime? reservedUntil)  $default,) {final _that = this;
 switch (_that) {
 case _Seat():
-return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId);case _:
+return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId,_that.reservedUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.i
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String code,  String floorArea,  bool hasPowerOutlet,  bool isQuietZone,  bool isAvailable,  String? currentReservationId,  DateTime? reservedUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _Seat() when $default != null:
-return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId);case _:
+return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.isQuietZone,_that.isAvailable,_that.currentReservationId,_that.reservedUntil);case _:
   return null;
 
 }
@@ -220,8 +221,8 @@ return $default(_that.id,_that.code,_that.floorArea,_that.hasPowerOutlet,_that.i
 /// @nodoc
 @JsonSerializable()
 
-class _Seat implements Seat {
-  const _Seat({required this.id, required this.code, required this.floorArea, required this.hasPowerOutlet, required this.isQuietZone, required this.isAvailable, this.currentReservationId});
+class _Seat extends Seat {
+  const _Seat({required this.id, required this.code, required this.floorArea, required this.hasPowerOutlet, required this.isQuietZone, required this.isAvailable, this.currentReservationId, this.reservedUntil}): super._();
   factory _Seat.fromJson(Map<String, dynamic> json) => _$SeatFromJson(json);
 
 @override final  String id;
@@ -231,6 +232,7 @@ class _Seat implements Seat {
 @override final  bool isQuietZone;
 @override final  bool isAvailable;
 @override final  String? currentReservationId;
+@override final  DateTime? reservedUntil;
 
 /// Create a copy of Seat
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Seat&&(identical(other.id, id) || other.id == id)&&(identical(other.code, code) || other.code == code)&&(identical(other.floorArea, floorArea) || other.floorArea == floorArea)&&(identical(other.hasPowerOutlet, hasPowerOutlet) || other.hasPowerOutlet == hasPowerOutlet)&&(identical(other.isQuietZone, isQuietZone) || other.isQuietZone == isQuietZone)&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.currentReservationId, currentReservationId) || other.currentReservationId == currentReservationId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Seat&&(identical(other.id, id) || other.id == id)&&(identical(other.code, code) || other.code == code)&&(identical(other.floorArea, floorArea) || other.floorArea == floorArea)&&(identical(other.hasPowerOutlet, hasPowerOutlet) || other.hasPowerOutlet == hasPowerOutlet)&&(identical(other.isQuietZone, isQuietZone) || other.isQuietZone == isQuietZone)&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.currentReservationId, currentReservationId) || other.currentReservationId == currentReservationId)&&(identical(other.reservedUntil, reservedUntil) || other.reservedUntil == reservedUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,code,floorArea,hasPowerOutlet,isQuietZone,isAvailable,currentReservationId);
+    return Object.hash(runtimeType,id,code,floorArea,hasPowerOutlet,isQuietZone,isAvailable,currentReservationId,reservedUntil);
 }
 
 @override
 String toString() {
-    return 'Seat(id: $id, code: $code, floorArea: $floorArea, hasPowerOutlet: $hasPowerOutlet, isQuietZone: $isQuietZone, isAvailable: $isAvailable, currentReservationId: $currentReservationId)';
+    return 'Seat(id: $id, code: $code, floorArea: $floorArea, hasPowerOutlet: $hasPowerOutlet, isQuietZone: $isQuietZone, isAvailable: $isAvailable, currentReservationId: $currentReservationId, reservedUntil: $reservedUntil)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$SeatCopyWith<$Res> implements $SeatCopyWith<$Res> {
   factory _$SeatCopyWith(_Seat value, $Res Function(_Seat) _then) = __$SeatCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String code, String floorArea, bool hasPowerOutlet, bool isQuietZone, bool isAvailable, String? currentReservationId
+ String id, String code, String floorArea, bool hasPowerOutlet, bool isQuietZone, bool isAvailable, String? currentReservationId, DateTime? reservedUntil
 });
 
 
@@ -284,7 +286,7 @@ class __$SeatCopyWithImpl<$Res>
 
 /// Create a copy of Seat
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? code = null,Object? floorArea = null,Object? hasPowerOutlet = null,Object? isQuietZone = null,Object? isAvailable = null,Object? currentReservationId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? code = null,Object? floorArea = null,Object? hasPowerOutlet = null,Object? isQuietZone = null,Object? isAvailable = null,Object? currentReservationId = freezed,Object? reservedUntil = freezed,}) {
   return _then(_Seat(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
@@ -293,7 +295,8 @@ as String,hasPowerOutlet: null == hasPowerOutlet ? _self.hasPowerOutlet : hasPow
 as bool,isQuietZone: null == isQuietZone ? _self.isQuietZone : isQuietZone // ignore: cast_nullable_to_non_nullable
 as bool,isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
 as bool,currentReservationId: freezed == currentReservationId ? _self.currentReservationId : currentReservationId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,reservedUntil: freezed == reservedUntil ? _self.reservedUntil : reservedUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

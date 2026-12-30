@@ -8,25 +8,35 @@ service cloud.firestore {
     }
 
     // Library seats: anyone can browse availability; clients cannot create or
-    // delete seats. Signed-in users can only reserve a free seat for themselves
-    // or release a seat they personally reserved.
+    // delete seats. Signed-in users can reserve a free (or expired) seat for
+    // themselves, or release a seat they personally reserved.
     match /seats/{seatId} {
       allow read: if true;
       allow create, delete: if false;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['isAvailable', 'reservedBy'])
+             .hasOnly(['isAvailable', 'reservedBy', 'reservedUntil'])
         && (
-          // Reserve a free seat as the signed-in user.
-          (resource.data.isAvailable == true
+          // Reserve a free or expired seat as the signed-in user with a
+          // required future expiry capped at the max 3-hour booking duration
+          // (+5 min buffer for client/server clock skew).
+          ((resource.data.isAvailable == true
+              || (resource.data.reservedUntil is timestamp
+                && resource.data.reservedUntil <= request.time))
             && request.resource.data.isAvailable == false
-            && request.resource.data.reservedBy == request.auth.uid)
+            && request.resource.data.reservedBy == request.auth.uid
+            && request.resource.data.reservedUntil is timestamp
+            && request.resource.data.reservedUntil > request.time
+            && request.resource.data.reservedUntil
+                 <= request.time + duration.value(185, 'm'))
           ||
           // Release a seat reserved by the signed-in user.
           (resource.data.isAvailable == false
             && resource.data.reservedBy == request.auth.uid
             && request.resource.data.isAvailable == true
-            && request.resource.data.reservedBy == null)
+            && request.resource.data.reservedBy == null
+            && (!('reservedUntil' in request.resource.data)
+              || request.resource.data.reservedUntil == null))
         );
     }
 

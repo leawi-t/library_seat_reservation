@@ -24,7 +24,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    seats = InMemorySeatRepository();
+    seats = InMemorySeatRepository(clock: () => fixedNow);
   });
 
   Future<void> bookA102(WidgetTester tester) async {
