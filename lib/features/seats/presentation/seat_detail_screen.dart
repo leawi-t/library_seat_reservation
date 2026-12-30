@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/status_message_view.dart';
+import '../../notifications/presentation/notification_providers.dart';
 import '../../reservations/domain/booking_failure.dart';
 import '../../reservations/presentation/preferences_provider.dart';
 import '../domain/booking_draft.dart';
@@ -74,6 +77,8 @@ class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
     // this widget may be rebuilt before the call returns.
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final permission = ref.read(notificationPermissionProvider.notifier);
+    final wantsReminder = ref.read(bookingDraftProvider).reminderEnabled;
 
     setState(() => _submitting = true);
 
@@ -98,6 +103,8 @@ class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
       return;
     }
     router.go(AppRoutes.reservations);
+    // Asked only once there is something to remind the student about.
+    if (wantsReminder) unawaited(permission.request());
   }
 
   @override
