@@ -56,6 +56,17 @@ class ScannerNotifier extends AsyncNotifier<ScannerState> {
     _update((s) => s.copyWith(permission: permission));
   }
 
+  Future<void> refreshPermission() async {
+    final latest = await _service.checkPermission();
+    _update((s) {
+      // Android can report "denied" for a permanently denied permission.
+      final keep =
+          s.permission == CameraPermissionStatus.permanentlyDenied &&
+          latest == CameraPermissionStatus.denied;
+      return keep ? s : s.copyWith(permission: latest);
+    });
+  }
+
   /// Validates a typed or scanned [raw] code for the current mode.
   /// Returns the route to open, or `null` (and sets an error message).
   String? resolveCode(String raw) {
