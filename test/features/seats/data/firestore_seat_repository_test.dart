@@ -125,5 +125,31 @@ void main() {
         throwsStateError,
       );
     });
+
+    test(
+      'releaseSeat throws StateError when seat is already available',
+      () async {
+        await expectLater(
+          () => repository.releaseSeat('seat_a101'),
+          throwsStateError,
+        );
+      },
+    );
+
+    test('releaseSeat throws StateError when reservedBy is missing', () async {
+      await firestore.collection('seats').doc('seat_legacy').set({
+        'id': 'seat_legacy',
+        'code': 'L-01',
+        'floorArea': '1st Floor',
+        'hasPowerOutlet': false,
+        'isQuietZone': false,
+        'isAvailable': false,
+      });
+
+      await expectLater(
+        () => repository.releaseSeat('seat_legacy'),
+        throwsStateError,
+      );
+    });
   });
 }
