@@ -2,6 +2,7 @@
 // End-to-end widget tests for the user stories in PROPOSAL.md section 5.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/scanner/domain/camera_permission_status.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,20 @@ void main() {
     await openTab(tester, 'Mine');
 
     expect(find.text('Seat A-102'), findsOneWidget);
+  });
+
+  // Only the choice is covered: the app does not schedule notifications yet.
+  testWidgets('story 5 (partial): turning the reminder off is saved', (
+    tester,
+  ) async {
+    await pumpApp(tester, prefs: prefs, seats: seats);
+    await tapAndSettle(tester, find.text('A-102'));
+    await tapAndSettle(tester, find.textContaining('Remind me'));
+    await tapAndSettle(tester, find.text('Reserve seat A-102'));
+
+    final saved = await SharedPrefsReservationRepository(prefs)
+        .getReservations('dummy-user-id');
+    expect(saved.single.reminderEnabled, isFalse);
   });
 
   testWidgets('a second booking is refused while one is active', (
