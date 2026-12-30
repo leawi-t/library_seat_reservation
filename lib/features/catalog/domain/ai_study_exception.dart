@@ -32,7 +32,8 @@ final class AiSafetyBlockedException extends AiStudyException {
 
 final class AiConsentRequiredException extends AiStudyException {
   const AiConsentRequiredException([
-    super.message = 'Consent is required before sending book details to Gemini.',
+    super.message =
+        'Consent is required before sending book details to Gemini.',
   ]);
 
   @override

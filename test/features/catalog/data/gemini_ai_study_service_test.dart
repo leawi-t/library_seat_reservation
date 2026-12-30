@@ -101,9 +101,9 @@ void main() {
 
   test('truncates long topics by Unicode runes without splitting pairs', () {
     final longTopic = '${'a' * 199}📘extra';
-    final data =
-        jsonDecode(GeminiAiStudyService.buildPrompt(book, longTopic))
-            as Map<String, dynamic>;
+    final data = jsonDecode(
+      GeminiAiStudyService.buildPrompt(book, longTopic),
+    ) as Map<String, dynamic>;
     final sentTopic = data['topic'] as String;
     expect(sentTopic.runes.length, 200);
     expect(sentTopic, '${'a' * 199}📘');

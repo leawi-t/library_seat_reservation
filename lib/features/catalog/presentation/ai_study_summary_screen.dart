@@ -135,57 +135,60 @@ class _AiStudySummaryScreenState extends ConsumerState<AiStudySummaryScreen> {
                   },
                 )
               : summaryAsync.when(
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppTheme.spacingLg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: AppTheme.spacingMd),
-                    Text('Generating AI study summary...'),
-                  ],
-                ),
-              ),
-            ),
-            error: (error, stackTrace) => _ErrorView(
-              error: error,
-              onRetry: () => ref.read(aiStudySummaryProvider.notifier).retry(),
-              onBackToBook: () => context.go(AppRoutes.bookDetail(widget.isbn)),
-            ),
-            data: (summary) {
-              if (summary == null) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spacingMd),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Enter a study topic on the book page to generate '
-                          'a summary.',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppTheme.spacingMd),
-                        FilledButton(
-                          onPressed: () =>
-                              context.go(AppRoutes.bookDetail(widget.isbn)),
-                          child: const Text('Go to book details'),
-                        ),
-                      ],
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppTheme.spacingLg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: AppTheme.spacingMd),
+                          Text('Generating AI study summary...'),
+                        ],
+                      ),
                     ),
                   ),
-                );
-              }
+                  error: (error, stackTrace) => _ErrorView(
+                    error: error,
+                    onRetry: () =>
+                        ref.read(aiStudySummaryProvider.notifier).retry(),
+                    onBackToBook: () =>
+                        context.go(AppRoutes.bookDetail(widget.isbn)),
+                  ),
+                  data: (summary) {
+                    if (summary == null) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spacingMd),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Enter a study topic on the book page to generate '
+                                'a summary.',
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: AppTheme.spacingMd),
+                              FilledButton(
+                                onPressed: () => context.go(
+                                  AppRoutes.bookDetail(widget.isbn),
+                                ),
+                                child: const Text('Go to book details'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
 
-              return _SummaryPreviewBody(
-                summary: summary,
-                isSaving: _saving,
-                onDiscard: _discard,
-                onConfirmAndSave: _confirmAndSave,
-              );
-            },
-          ),
+                    return _SummaryPreviewBody(
+                      summary: summary,
+                      isSaving: _saving,
+                      onDiscard: _discard,
+                      onConfirmAndSave: _confirmAndSave,
+                    );
+                  },
+                ),
         ),
       ),
     );
