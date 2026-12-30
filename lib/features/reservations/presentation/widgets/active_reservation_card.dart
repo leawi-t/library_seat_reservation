@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../notifications/presentation/widgets/notification_permission_notice.dart';
 import '../../domain/reservation.dart';
 import '../preferences_provider.dart';
 import '../reservations_provider.dart';
@@ -124,12 +125,14 @@ class ActiveReservationCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               reservation.reminderEnabled
-                  ? 'Reminder at $reminderAt (or in-app banner)'
+                  ? 'Reminder at $reminderAt'
                   : 'Reminder off',
               style: textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
             ),
+            if (reservation.reminderEnabled)
+              const NotificationPermissionNotice(),
             const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: AppSpacing.sm,

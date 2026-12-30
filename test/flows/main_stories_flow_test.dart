@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
+import 'package:library_seat_reservation/features/notifications/data/fake_notification_service.dart';
 import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/scanner/domain/camera_permission_status.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
@@ -81,15 +82,32 @@ void main() {
     expect(find.text('Seat A-102'), findsOneWidget);
   });
 
-  // Only the choice is covered: the app does not schedule notifications yet.
-  testWidgets('story 5 (partial): turning the reminder off is saved', (
-    tester,
-  ) async {
+  testWidgets('story 5: booking schedules a reminder', (tester) async {
+    final notifications = FakeNotificationService();
     await pumpApp(
       tester,
       prefs: prefs,
       seats: seats,
       signedInUser: signedInUser,
+      notifications: notifications,
+    );
+    await bookA102(tester);
+
+    final reminder = notifications.scheduled.values.single;
+    expect(reminder.title, startsWith('Seat A-102 ends in'));
+    expect(reminder.at.isAfter(fixedNow), isTrue);
+  });
+
+  testWidgets('story 5: a turned-off reminder is saved, not scheduled', (
+    tester,
+  ) async {
+    final notifications = FakeNotificationService();
+    await pumpApp(
+      tester,
+      prefs: prefs,
+      seats: seats,
+      signedInUser: signedInUser,
+      notifications: notifications,
     );
     await tapAndSettle(tester, find.text('A-102'));
     await tapAndSettle(tester, find.textContaining('Remind me'));
@@ -98,6 +116,7 @@ void main() {
     final saved = await SharedPrefsReservationRepository(prefs)
         .getReservations('dummy-user-id');
     expect(saved.single.reminderEnabled, isFalse);
+    expect(notifications.scheduled, isEmpty);
   });
 
   testWidgets('a second booking is refused while one is active', (

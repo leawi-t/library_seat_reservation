@@ -18,7 +18,7 @@ LibSpace is a campus library seat reservation and book companion application bui
 | Campus book holdings  | In-memory sample data                                                         |
 | AI study summaries    | Simulated using `FakeAiStudyService`                                          |
 | Seat and book scanner | Simulated using `FakeScannerService`; manual code entry is supported          |
-| Reminders             | Reminder preference is stored, but notification scheduling is not implemented |
+| Reminders             | Local notification before a reservation ends, with an in-app banner (Android) |
 
 ## Technology Stack
 
@@ -150,7 +150,7 @@ dart run tool/coverage_summary.dart
 
 - AI study summaries are simulated; no Gemini or other production AI service is connected.
 - Scanner functionality is simulated; actual camera-based scanning is not implemented.
-- Reminder settings are saved locally, but notifications are not scheduled.
+- Reminders may arrive late on Android 14+ unless "Alarms & reminders" is allowed for the app.
 - Campus book holdings currently use in-memory sample data.
 - Reservations and study notes are stored locally rather than in Firestore.
 - Android is the currently supported target; other platform configurations have not been fully verified.
