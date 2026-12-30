@@ -35,7 +35,8 @@ Future<void> pumpApp(
   tester.view.physicalSize = const Size(420, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-
+  // Use the test keyboard so the device keyboard cannot interfere.
+  tester.testTextInput.register();
   await tester.pumpWidget(
     ProviderScope(
       // A new key gives a new scope, like a cold start.
