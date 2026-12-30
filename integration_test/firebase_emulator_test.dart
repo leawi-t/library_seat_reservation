@@ -15,10 +15,7 @@ import 'package:library_seat_reservation/firebase_options.dart';
 /// The host machine. The default suits a virtual device. For a real phone, run
 /// `adb reverse` for ports 9099 and 8080 and pass
 /// `--dart-define=EMULATOR_HOST=127.0.0.1`.
-const host = String.fromEnvironment(
-  'EMULATOR_HOST',
-  defaultValue: '10.0.2.2',
-);
+const host = String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
 
 /// Rules forbid clients from creating seats, so seed one as the emulator owner.
 Future<void> seedSeat(String projectId, String id) async {
