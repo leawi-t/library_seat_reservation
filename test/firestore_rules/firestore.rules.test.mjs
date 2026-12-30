@@ -108,6 +108,14 @@ describe('firestore.rules', () => {
       }),
     );
 
+    // Alice cannot release an already-free seat.
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: true,
+        reservedBy: null,
+      }),
+    );
+
     // Alice can reserve a free seat for herself.
     await assertSucceeds(
       updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {

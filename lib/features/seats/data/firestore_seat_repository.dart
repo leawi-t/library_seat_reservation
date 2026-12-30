@@ -75,8 +75,11 @@ class FirestoreSeatRepository implements SeatRepository {
       }
 
       final seat = _fromDoc(snapshot);
+      if (seat.isAvailable) {
+        throw StateError('Seat ${seat.code} is already available.');
+      }
       final holder = data['reservedBy'] as String?;
-      if (holder != null && holder != uid) {
+      if (holder != uid) {
         throw StateError('Cannot release a seat reserved by another user.');
       }
 
