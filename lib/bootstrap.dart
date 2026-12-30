@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -9,10 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/providers/http_client_provider.dart';
 import 'core/storage/saved_data_reset.dart';
+import 'features/catalog/data/gemini_ai_study_service.dart';
 import 'features/catalog/data/in_memory_book_repository.dart';
 import 'features/catalog/data/in_memory_campus_holdings.dart';
 import 'features/catalog/data/open_library_book_repository.dart';
 import 'features/catalog/data/shared_prefs_study_note_repository.dart';
+import 'features/catalog/presentation/ai_study_provider.dart';
 import 'features/catalog/presentation/catalog_provider.dart';
 import 'features/catalog/presentation/study_notes_provider.dart';
 import 'features/reservations/data/shared_prefs_reservation_repository.dart';
@@ -32,6 +35,16 @@ Future<void> bootstrap({required AppFlavor flavor}) async {
       ? DefaultFirebaseOptions.androidDev
       : DefaultFirebaseOptions.currentPlatform;
   await Firebase.initializeApp(options: firebaseOptions);
+
+  // Firebase AI Logic rejects requests without an App Check token. The dev
+  // flavour uses the fake AI service, so only prod needs one.
+  if (flavor == AppFlavor.prod) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider()
+          : const AndroidPlayIntegrityProvider(),
+    );
+  }
 
   if (flavor == AppFlavor.dev) {
     final emulatorHost =
@@ -111,6 +124,10 @@ Future<void> bootstrap({required AppFlavor flavor}) async {
               userAgent: 'LibSpace/1.0 (contact: leawitad@gmail.com)',
               holdings: campusHoldings,
             ),
+          ),
+        if (flavor == AppFlavor.prod)
+          aiStudyServiceProvider.overrideWith(
+            (ref) => GeminiAiStudyService.firebase(),
           ),
         // Lets the error states offer "Reset" for unreadable saved data.
         resetSavedReservationsProvider.overrideWithValue(reservations.clear),
