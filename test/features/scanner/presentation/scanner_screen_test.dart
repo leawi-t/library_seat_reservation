@@ -66,6 +66,13 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  testWidgets('unavailable: explains and keeps manual entry', (tester) async {
+    await pumpScanner(tester, CameraPermissionStatus.unavailable);
+
+    expect(find.text('Camera unavailable'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
   testWidgets('manual seat code navigates to the seat detail route', (
     tester,
   ) async {

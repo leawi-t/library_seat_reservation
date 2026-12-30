@@ -52,6 +52,25 @@ void main() {
     },
   );
 
+  test('refreshPermission picks up a settings change', () async {
+    final service = FakeScannerService(
+      initialPermission: CameraPermissionStatus.permanentlyDenied,
+    );
+    final container = ProviderContainer(
+      overrides: [scannerServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+    await container.read(scannerProvider.future);
+
+    await service.openSettings();
+    await container.read(scannerProvider.notifier).refreshPermission();
+
+    expect(
+      container.read(scannerProvider).value!.permission,
+      CameraPermissionStatus.granted,
+    );
+  });
+
   test('resolveCode returns the route for a valid code in each mode', () async {
     final container = makeContainer(CameraPermissionStatus.granted);
     await container.read(scannerProvider.future);

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../data/fake_scanner_service.dart';
@@ -8,10 +9,21 @@ import '../domain/scan_target.dart';
 import '../domain/scanner_mode.dart';
 import '../domain/scanner_service.dart';
 import 'scanner_state.dart';
+import '../../seats/presentation/seats_provider.dart';
 
 final scannerServiceProvider = Provider<ScannerService>((ref) {
   return FakeScannerService();
 });
+
+typedef CameraPreviewBuilder = Widget Function(
+  ScannerMode mode,
+  bool Function(String code) onCode,
+);
+
+/// Null (the default, used by tests) shows the simulated viewfinder.
+final cameraPreviewBuilderProvider = Provider<CameraPreviewBuilder?>(
+  (ref) => null,
+);
 
 final scannerProvider = AsyncNotifierProvider<ScannerNotifier, ScannerState>(
   ScannerNotifier.new,
@@ -91,6 +103,24 @@ class ScannerNotifier extends AsyncNotifier<ScannerState> {
   }
 
   /// Runs one (simulated) camera scan and resolves its result to a route.
+  /// Swaps a code-based seat route for the seat's real database ID.
+  Future<String> resolveSeatRoute(String route) async {
+    final prefix = AppRoutes.seatDetail('seat_');
+    if (!route.startsWith(prefix)) return route;
+    final code = route.substring(prefix.length);
+    try {
+      final seats = await ref.read(seatRepositoryProvider).getSeats();
+      for (final seat in seats) {
+        if (seat.code.replaceAll('-', '').toLowerCase() == code) {
+          return AppRoutes.seatDetail(seat.id);
+        }
+      }
+    } catch (_) {
+      // The seat screen will report the problem.
+    }
+    return route;
+  }
+
   Future<String?> scan() async {
     final mode = state.value?.mode;
     if (mode == null) return null;
