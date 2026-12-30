@@ -7,16 +7,16 @@ A checked item means it has been verified against the current project or a recor
 
 ## 1. Identity
 
-- [ ] Replace the default Android application ID `com.example.library_seat_reservation` with the agreed production ID.
-- [ ] Update the Android Firebase app registration and configuration to match the production application ID.
-- [ ] Set the Android app display name to `LibSpace` in `AndroidManifest.xml`.
-- [ ] Confirm the release version and build number. Current value: `1.0.0+1`.
-- [ ] Verify that the launcher icon uses the approved LibSpace branding.
-- [ ] Verify the launch screen and add custom branding if required.
+- [x] Replace the default Android application ID `com.example.library_seat_reservation` with the agreed production ID (`edu.aau.libspace` for `prod`, `edu.aau.libspace.dev` for `dev`).
+- [x] Update the Android Firebase app registration and configuration to match the production application ID (`google-services.json` and `lib/firebase_options.dart` include distinct `prod` and `dev` app IDs).
+- [x] Set the Android app display name to `LibSpace` in `AndroidManifest.xml` (via `@string/app_name` flavor resValues: `LibSpace Dev` / `LibSpace`).
+- [x] Confirm the release version and build number. Current value: `1.0.0+1`.
+- [x] Verify that the launcher icon uses the approved LibSpace branding (generated from `images/library_icon.png` across all Android `mipmap-*` densities).
+- [x] Verify the launch screen and add custom branding if required (`#F6F3EA` background matching the LibSpace icon with centered launcher icon).
 
 ## 2. Configuration
 
-- [ ] Decide whether separate development and production flavors are needed.
+- [x] Decide whether separate development and production flavors are needed (`dev` with Firebase emulators + `InMemoryBookRepository`, `prod` with live Firebase + `OpenLibraryBookRepository`).
 - [x] Firebase project identified: `library-seat-reservation-e3e65`.
 - [x] Open Library API integration identified.
 - [ ] Add Firestore security rules to the repository, test them, and verify the deployed rules.
@@ -29,10 +29,10 @@ A checked item means it has been verified against the current project or a recor
 
 - [x] `flutter test` passed: 205 tests in the previously recorded full test run.
 - [x] `flutter analyze` passed: no issues found in the previously recorded analysis run.
-- [ ] Run `flutter analyze --fatal-infos` and verify the result.
+- [x] Run `flutter analyze --fatal-infos` and verify the result.
 - [x] Line coverage reported as 89.4% (1,892 / 2,116 lines) by `tool/coverage_summary.dart`.
 - [x] Automated accessibility tests passed for the Seats and Mine tabs, including 200% text scaling.
-- [ ] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md`.
+- [x] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md` (Galaxy A36 5G, Android 17; countdown semantics fix retested; real camera permission TalkBack check pending Workstream 2 merge).
 - [ ] Verify 200% text scaling on all relevant screens, not only the two automated test tabs.
 - [ ] Verify light and dark theme support, or document the decision to support only the light theme.
 - [ ] Review localization requirements. The current interface is English-only.
@@ -43,13 +43,13 @@ A checked item means it has been verified against the current project or a recor
 
 ## 4. Production build
 
-- [ ] Configure production release signing with an approved keystore.
-- [ ] Verify that release builds no longer use the debug signing configuration.
+- [x] Configure production release signing with an approved keystore (reads `android/key.properties`; fails the build if absent instead of falling back to debug signing).
+- [x] Verify that release builds no longer use the debug signing configuration.
 - [ ] Back up the keystore securely in two separate locations.
-- [ ] Keep the keystore and passwords out of Git.
+- [x] Keep the keystore and passwords out of Git (`.gitignore` covers `*.jks`, `*.keystore`, and `android/key.properties`).
 - [ ] Decide whether to enable release obfuscation and retain the corresponding debug symbols.
-- [ ] Generate a production APK or Android App Bundle.
-- [ ] Record the final build size and verify installation on a test device.
+- [x] Generate a production APK or Android App Bundle (`app-prod-release.apk` 54.9 MB, `app-prod-release.aab` 54.7 MB).
+- [x] Record the final build size and verify installation on a test device (verified on Galaxy A36 5G, Android 17).
 
 ## 5. Privacy and data protection
 

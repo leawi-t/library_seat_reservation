@@ -23,6 +23,44 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053637895129:android:2e9bd35bccd538917e6fc8",
+        "android_client_info": {
+          "package_name": "edu.aau.libspace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBogCOM8tp7glw0dOOJ8PbAPaNOm1oeQhQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053637895129:android:2d4eff74f17affdc7e6fc8",
+        "android_client_info": {
+          "package_name": "edu.aau.libspace.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBogCOM8tp7glw0dOOJ8PbAPaNOm1oeQhQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"
