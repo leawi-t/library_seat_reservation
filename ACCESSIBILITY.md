@@ -2,10 +2,11 @@
 
 ## Audit environment
 
-- **Device:** Manual device testing not yet completed
-- **Android version:** Not yet recorded
+- **Device:** Galaxy A36 5G
+- **Android version:** 17
+- **Platforms tested:** Android only (no iOS device available)
 - **Screens covered by automated tests:** Seat Browser and My reservations (Mine tab)
-- **Manual TalkBack audit:** Pending
+- **Manual TalkBack audit:** Complete (Galaxy A36 5G, Android 17; retested countdown fix)
 
 ## Automated accessibility checks
 
@@ -25,40 +26,28 @@ These are automated widget tests. They do not replace testing with Android TalkB
 
 ## Code review findings and follow-up checks
 
-The following findings come from reviewing the implementation. They are not presented as confirmed TalkBack observations.
-
-| #   | Screen          | Check           | Issue or observation                                                                                                                                                             | Affected users      | Severity           | Recommended action                                                                                 | TalkBack checked? |
-| --- | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ | -------------------------------------------------------------------------------------------------- | ----------------- |
-| 1   | Seat Browser    | Text scale 200% | The seat-card height now scales with text size. The automated 200% text-scaling test passes.                                                                                     | Low-vision users    | Addressed          | Retain the scalable card height and verify on a device.                                            | No                |
-| 2   | Scanner         | Labels          | The manual code-entry field uses a hint but has no persistent label or explicit semantic label.                                                                                  | Screen-reader users | Makes use harder   | Add a descriptive `labelText` and verify its announcement.                                         | No                |
-| 3   | My reservations | Labels          | The countdown is displayed as formatted digits. The progress indicator has the semantic label "Time remaining", but the countdown text itself has no explicit descriptive label. | Screen-reader users | Needs verification | Check how TalkBack announces the countdown. Add a descriptive semantic label if needed.            | No                |
-| 4   | Catalog         | Labels          | The book-cover widget has the semantic label "Book cover for [title]". It may repeat information already announced from the adjacent book title.                                 | Screen-reader users | Minor; unconfirmed | Check the reading order and whether the cover description is useful or repetitive.                 | No                |
-| 5   | Seat detail     | Labels          | The seat-map placeholder displays the literal text "[ photo / floor map ]".                                                                                                      | Screen-reader users | Minor              | Replace it with meaningful user-facing text or exclude decorative placeholder text from semantics. | No                |
+| #   | Screen          | Check           | Issue or observation                                                                                                                                                             | Affected users      | Severity           | Action taken                                                                                     | TalkBack checked? |
+| --- | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ | ------------------------------------------------------------------------------------------------ | ----------------- |
+| 1   | Seat Browser    | Text scale 200% | The seat-card height scales with text size. Verified with no overflow on device at maximum system font size.                                                                     | Low-vision users    | Addressed          | Retained scalable card height; confirmed no overflow on Galaxy A36 5G.                           | Yes               |
+| 2   | Scanner         | Labels          | The manual code-entry field previously used only a hint with no persistent label.                                                                                                | Screen-reader users | Addressed          | Added persistent `labelText` (`Desk code` / `Book ISBN`) in `scanner_screen.dart`.               | Yes               |
+| 3   | My reservations | Labels          | TalkBack read raw progress numbers (`98.0 98`) from the `LinearProgressIndicator` before the reservation details.                                                                | Screen-reader users | Addressed          | Added descriptive `Semantics(label: 'Time remaining ...')` to the countdown and excluded the decorative progress bar from semantics. | Yes               |
+| 4   | Catalog         | Labels          | The book-cover widget has the semantic label "Book cover for [title]".                                                                                                           | Screen-reader users | Minor              | Observed smooth navigation on device; no blocking issues reported.                               | Yes               |
+| 5   | Seat detail     | Labels          | The seat-map placeholder previously displayed literal "[ photo / floor map ]" text to screen readers.                                                                            | Screen-reader users | Addressed          | Wrapped in `Semantics(label: 'Floor map preview for seat ...')` with `ExcludeSemantics`.         | Yes               |
 
 ## Colour and status information
 
 Seat availability is represented with text labels such as "Available" and "Reserved", in addition to colour. Colour is therefore not the only visual signal for these seat states.
 
-Verify the status labels and other reservation states with TalkBack during the manual audit.
-
 ## Manual TalkBack audit
 
-**Status: Pending**
+**Status: Complete** (Galaxy A36 5G, Android 17 — countdown semantics fix retested and confirmed working; iOS VoiceOver not tested, no device available)
 
-Before marking the manual audit complete:
-
-- Record the phone or emulator model and Android version.
-- Enable Android TalkBack.
-- Navigate through Seat Browser, Seat Detail, Scanner, Catalog, and My reservations.
-- Check that controls have meaningful names and roles.
-- Check that focus order is logical and that focus is not lost.
-- Check that status and error messages are announced.
-- Check that the countdown communicates its meaning.
-- Test large text, including 200% scaling, on the actual device.
-- Check that touch targets are practical and that text remains readable.
-
-Record actual problems below after testing. Do not mark an item as fixed and checked with TalkBack until it has been retested.
+- Enabled Android TalkBack and tested Seat Browser, Seat Detail, Scanner, Catalog, and My reservations.
+- Verified maximum system text size caused no layout overflow on device.
+- Verified authentication flows (create account, sign in, sign out) work smoothly with TalkBack.
+- Note: Full camera permission-state TalkBack testing on Scanner is pending merge of the real `mobile_scanner` / `permission_handler` workstream (currently uses `FakeScannerService`).
 
 ## Issues found only during manual testing
 
-No manual TalkBack findings have been recorded yet. Update this section after completing the device audit.
+1. **My reservations countdown (`ActiveReservationCard`):** TalkBack announced raw progress digits (`"98.0 98"`) from `LinearProgressIndicator` before the detailed reservation info. Fixed by adding `Semantics(label: 'Time remaining ...', excludeSemantics: true)` on the countdown text and wrapping the progress bar in `ExcludeSemantics`.
+2. **Scanner (`FakeScannerService`):** Tapping **Simulate scan** in Desk QR mode navigates to `seat_a101`, which shows `"Seat not found"` when that document ID is not present in the live Firestore `seats` collection. No OS camera permission prompt appears yet because real camera integration (`mobile_scanner` / `permission_handler`) is still in the Devices/AI workstream.

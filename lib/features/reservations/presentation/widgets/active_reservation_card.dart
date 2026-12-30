@@ -102,19 +102,24 @@ class ActiveReservationCard extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Center(
-              child: FittedBox(
-                child: Text(
-                  countdown?.formatted ?? '--:--:--',
-                  style: textTheme.displayMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+              child: Semantics(
+                label: countdown == null
+                    ? 'Time remaining unavailable'
+                    : 'Time remaining ${countdown.formatted}',
+                excludeSemantics: true,
+                child: FittedBox(
+                  child: Text(
+                    countdown?.formatted ?? '--:--:--',
+                    style: textTheme.displayMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            LinearProgressIndicator(
-              value: countdown?.progress ?? 0,
-              semanticsLabel: 'Time remaining',
+            ExcludeSemantics(
+              child: LinearProgressIndicator(value: countdown?.progress ?? 0),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
