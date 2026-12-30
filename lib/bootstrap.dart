@@ -19,18 +19,23 @@ import 'features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'features/reservations/data/shared_prefs_user_preferences_store.dart';
 import 'features/reservations/presentation/preferences_provider.dart';
 import 'features/reservations/presentation/reservations_provider.dart';
+import 'features/scanner/data/device_scanner_service.dart';
+import 'features/scanner/presentation/scanner_provider.dart';
+import 'features/scanner/presentation/widgets/camera_preview.dart';
 import 'firebase_options.dart';
 
 enum AppFlavor { dev, prod }
 
 Future<void> bootstrap({required AppFlavor flavor}) async {
   WidgetsFlutterBinding.ensureInitialized();
+
   final firebaseOptions =
       flavor == AppFlavor.dev &&
           !kIsWeb &&
           defaultTargetPlatform == TargetPlatform.android
       ? DefaultFirebaseOptions.androidDev
       : DefaultFirebaseOptions.currentPlatform;
+
   await Firebase.initializeApp(options: firebaseOptions);
 
   if (flavor == AppFlavor.dev) {
@@ -38,6 +43,7 @@ Future<void> bootstrap({required AppFlavor flavor}) async {
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android
         ? '10.0.2.2'
         : 'localhost';
+
     await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
     FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
   }
@@ -102,6 +108,13 @@ Future<void> bootstrap({required AppFlavor flavor}) async {
         userPreferencesStoreProvider.overrideWithValue(
           SharedPrefsUserPreferencesStore(prefs),
         ),
+
+        // Use the device camera scanner and live camera preview.
+        scannerServiceProvider.overrideWithValue(DeviceScannerService()),
+        cameraPreviewBuilderProvider.overrideWithValue(
+          (mode, onCode) => CameraPreview(mode: mode, onCode: onCode),
+        ),
+
         if (flavor == AppFlavor.dev)
           bookRepositoryProvider.overrideWithValue(InMemoryBookRepository())
         else
@@ -112,6 +125,7 @@ Future<void> bootstrap({required AppFlavor flavor}) async {
               holdings: campusHoldings,
             ),
           ),
+
         // Lets the error states offer "Reset" for unreadable saved data.
         resetSavedReservationsProvider.overrideWithValue(reservations.clear),
         resetSavedStudyNotesProvider.overrideWithValue(studyNotes.clear),

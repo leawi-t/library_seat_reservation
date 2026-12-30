@@ -28,7 +28,9 @@ if (isReleaseBuildRequested && !keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.example.library_seat_reservation"
-    compileSdk = flutter.compileSdkVersion
+
+    // Keep compileSdk aligned with the verified Android build configuration.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
