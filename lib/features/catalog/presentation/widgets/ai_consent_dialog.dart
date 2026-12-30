@@ -31,6 +31,11 @@ class AiConsentDialog extends StatelessWidget {
               'sent to Google Gemini.',
             ),
             const SizedBox(height: AppTheme.spacingMd),
+            const _BulletLine(
+              'On the free tier Google may use and review what is sent, so do '
+              'not type personal details',
+            ),
+            const SizedBox(height: AppTheme.spacingXs),
             const _BulletLine('AI answers may contain inaccuracies'),
             const SizedBox(height: AppTheme.spacingXs),
             const _BulletLine('Nothing is saved unless you confirm'),

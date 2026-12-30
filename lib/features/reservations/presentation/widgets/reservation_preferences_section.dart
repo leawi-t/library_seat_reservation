@@ -22,6 +22,10 @@ class ReservationPreferencesSection extends ConsumerWidget {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('AI summaries consent'),
+          subtitle: const Text(
+            'Sends book details and your topic to Google Gemini, which may '
+            'use and review them',
+          ),
           value: preferences.hasGrantedAiConsent,
           onChanged: notifier.setAiConsent,
         ),

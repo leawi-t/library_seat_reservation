@@ -30,6 +30,15 @@ final class AiSafetyBlockedException extends AiStudyException {
   bool get canRetry => false;
 }
 
+final class AiConsentRequiredException extends AiStudyException {
+  const AiConsentRequiredException([
+    super.message = 'Consent is required before sending book details to Gemini.',
+  ]);
+
+  @override
+  bool get canRetry => false;
+}
+
 final class AiMalformedOutputException extends AiStudyException {
   const AiMalformedOutputException([
     super.message = 'The AI returned an incomplete summary that could not be read. Please retry.',

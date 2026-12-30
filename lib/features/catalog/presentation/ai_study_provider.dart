@@ -29,6 +29,10 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
   BookItem? _lastBook;
   String? _lastTopic;
 
+  /// Numbers each request. A slow reply that is no longer the latest, or that
+  /// the student discarded, is dropped.
+  int _generation = 0;
+
   @override
   AsyncValue<AiStudySummary?> build() => const AsyncData(null);
 
@@ -36,6 +40,7 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
     final trimmedTopic = topic.trim();
     if (trimmedTopic.isEmpty) return;
 
+    final generation = ++_generation;
     _lastBook = book;
     _lastTopic = trimmedTopic;
 
@@ -43,9 +48,7 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
     final hasConsent = ref.read(aiConsentProvider);
     if (service.sendsDataOffDevice && !hasConsent) {
       state = AsyncError(
-        const AiSafetyBlockedException(
-          'Consent is required before sending book details to Gemini.',
-        ),
+        const AiConsentRequiredException(),
         StackTrace.current,
       );
       return;
@@ -57,10 +60,13 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
         book: book,
         topic: trimmedTopic,
       );
+      if (generation != _generation) return;
       state = AsyncData(summary);
     } on AiStudyException catch (error, stackTrace) {
+      if (generation != _generation) return;
       state = AsyncError(error, stackTrace);
     } catch (_, stackTrace) {
+      if (generation != _generation) return;
       state = AsyncError(const AiNetworkException(), stackTrace);
     }
   }
@@ -73,14 +79,19 @@ class AiStudySummaryNotifier extends Notifier<AsyncValue<AiStudySummary?>> {
   }
 
   void discard() {
+    _generation++;
     state = const AsyncData(null);
   }
 
   Future<bool> confirmAndSave() async {
     final summary = state.value;
     if (summary == null) return false;
+    final generation = _generation;
     await ref.read(studyNotesProvider.notifier).saveSummary(summary);
-    state = const AsyncData(null);
+    // Do not wipe a newer request or discard state started while saving.
+    if (generation == _generation) {
+      state = const AsyncData(null);
+    }
     return true;
   }
 }
