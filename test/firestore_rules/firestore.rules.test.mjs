@@ -6,7 +6,14 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  Timestamp,
+  deleteDoc,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 
 const projectId = 'library-seat-reservation-e3e65';
 const rulesPath = resolve(import.meta.dirname, '../../firestore.rules');
@@ -45,6 +52,17 @@ beforeEach(async () => {
       isQuietZone: false,
       isAvailable: false,
       reservedBy: 'bob',
+      reservedUntil: Timestamp.fromMillis(Date.now() + 60 * 60 * 1000),
+    });
+    await setDoc(doc(db, 'seats', 'seat_expired'), {
+      id: 'seat_expired',
+      code: 'C-301',
+      floorArea: '3rd Floor - Research Area',
+      hasPowerOutlet: true,
+      isQuietZone: true,
+      isAvailable: false,
+      reservedBy: 'bob',
+      reservedUntil: Timestamp.fromMillis(Date.now() - 60 * 1000),
     });
     await setDoc(doc(db, 'reservations', 'res_bob'), {
       id: 'res_bob',
@@ -116,11 +134,35 @@ describe('firestore.rules', () => {
       }),
     );
 
-    // Alice can reserve a free seat for herself.
+    // Alice cannot reserve a seat without reservedUntil, with null, or beyond
+    // the 3-hour max booking duration (+5 min clock-skew buffer).
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+        reservedUntil: null,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+        reservedUntil: Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000),
+      }),
+    );
+
+    // Alice can reserve a free seat for herself with a future expiry.
     await assertSucceeds(
       updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
         isAvailable: false,
         reservedBy: 'alice',
+        reservedUntil: Timestamp.fromMillis(Date.now() + 60 * 60 * 1000),
       }),
     );
 
@@ -129,14 +171,32 @@ describe('firestore.rules', () => {
       updateDoc(doc(aliceDb, 'seats', 'seat_a101'), {
         isAvailable: true,
         reservedBy: null,
+        reservedUntil: null,
       }),
     );
 
-    // Bob can release his own reserved seat.
+    // Bob can release his own reserved seat, clearing reservedUntil.
     await assertSucceeds(
       updateDoc(doc(bobDb, 'seats', 'seat_b201'), {
         isAvailable: true,
         reservedBy: null,
+        reservedUntil: null,
+      }),
+    );
+
+    // Alice can reserve an expired seat held by Bob, with a future timestamp.
+    await assertFails(
+      updateDoc(doc(aliceDb, 'seats', 'seat_expired'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+        reservedUntil: Timestamp.fromMillis(Date.now() - 10 * 1000),
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(aliceDb, 'seats', 'seat_expired'), {
+        isAvailable: false,
+        reservedBy: 'alice',
+        reservedUntil: Timestamp.fromMillis(Date.now() + 60 * 60 * 1000),
       }),
     );
 

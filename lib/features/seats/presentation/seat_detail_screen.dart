@@ -135,63 +135,86 @@ class _SeatBookingBodyState extends ConsumerState<_SeatBookingBody> {
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('Duration', style: textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<int>(
-            segments: [
-              for (final hours in BookingDraft.allowedDurationHours)
-                ButtonSegment<int>(
-                  value: hours,
-                  label: Text(BookingDraft.durationLabel(hours)),
-                ),
-            ],
-            selected: {draft.durationHours},
-            showSelectedIcon: false,
-            onSelectionChanged: (selection) =>
-                draftNotifier.setDurationHours(selection.first),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text('Today · $start – $end', style: textTheme.titleMedium),
-        Text(
-          'Ends at $end · cancel any time',
-          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const Divider(height: AppSpacing.xl),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Remind me $leadMinutes min before it ends'),
-          subtitle: const Text('Local notification · needs permission'),
-          value: draft.reminderEnabled,
-          onChanged: draftNotifier.setReminderEnabled,
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Allow AI study summaries'),
-          subtitle: const Text('Sends book info to Gemini · change anytime'),
-          value: aiConsent,
-          onChanged: ref.read(userPreferencesProvider.notifier).setAiConsent,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        FilledButton(
-          onPressed: seat.isAvailable && !_submitting ? _reserve : null,
-          child: _submitting
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: 'Reserving seat',
+        if (!seat.isAvailable) ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  Icon(Icons.event_busy, color: colors.error),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      seat.reservedUntil != null
+                          ? 'This seat is reserved until '
+                                '${TimeOfDay.fromDateTime(seat.reservedUntil!).format(context)}.'
+                          : 'This seat is currently reserved.',
+                      style: textTheme.bodyMedium,
+                    ),
                   ),
-                )
-              : Text(
-                  seat.isAvailable
-                      ? 'Reserve seat ${seat.code}'
-                      : 'Seat unavailable',
-                ),
-        ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const FilledButton(onPressed: null, child: Text('Seat unavailable')),
+        ] else ...[
+          Text('Duration', style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<int>(
+              segments: [
+                for (final hours in BookingDraft.allowedDurationHours)
+                  ButtonSegment<int>(
+                    value: hours,
+                    label: Text(BookingDraft.durationLabel(hours)),
+                  ),
+              ],
+              selected: {draft.durationHours},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) =>
+                  draftNotifier.setDurationHours(selection.first),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text('Today · $start – $end', style: textTheme.titleMedium),
+          Text(
+            'Ends at $end · cancel any time',
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const Divider(height: AppSpacing.xl),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('Remind me $leadMinutes min before it ends'),
+            subtitle: const Text('Local notification · needs permission'),
+            value: draft.reminderEnabled,
+            onChanged: draftNotifier.setReminderEnabled,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow AI study summaries'),
+            subtitle: const Text('Sends book info to Gemini · change anytime'),
+            value: aiConsent,
+            onChanged: ref.read(userPreferencesProvider.notifier).setAiConsent,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: !_submitting ? _reserve : null,
+            child: _submitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: 'Reserving seat',
+                    ),
+                  )
+                : Text('Reserve seat ${seat.code}'),
+          ),
+        ],
       ],
     );
   }

@@ -117,7 +117,7 @@ class _FakeSeatRepository implements SeatRepository {
   }
 
   @override
-  Future<Seat> reserveSeat(String id) {
+  Future<Seat> reserveSeat(String id, {required DateTime until}) {
     throw UnimplementedError(
       'reserveSeat is not needed in these widget tests.',
     );

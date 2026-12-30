@@ -35,6 +35,7 @@ void main() {
   test('booking holds the seat and cancelling frees it', () async {
     final seatRepository = InMemorySeatRepository(
       initialSeats: const [seatB01, seatB02],
+      clock: () => now,
     );
     final container = ProviderContainer(
       overrides: [
@@ -84,7 +85,10 @@ void main() {
     expect((await seatRepository.getSeatById('seat-b01'))?.isAvailable, isTrue);
 
     // A seat taken by someone else is rejected, even from a stale copy.
-    await seatRepository.reserveSeat('seat-b02');
+    await seatRepository.reserveSeat(
+      'seat-b02',
+      until: now.add(const Duration(hours: 2)),
+    );
     expect(
       await notifier.reserve(seat: seatB02, draft: draft),
       BookingFailure.seatUnavailable,
