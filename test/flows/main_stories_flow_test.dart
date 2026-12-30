@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
+import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/scanner/domain/camera_permission_status.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,6 +79,25 @@ void main() {
     await openTab(tester, 'Mine');
 
     expect(find.text('Seat A-102'), findsOneWidget);
+  });
+
+  // Only the choice is covered: the app does not schedule notifications yet.
+  testWidgets('story 5 (partial): turning the reminder off is saved', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      prefs: prefs,
+      seats: seats,
+      signedInUser: signedInUser,
+    );
+    await tapAndSettle(tester, find.text('A-102'));
+    await tapAndSettle(tester, find.textContaining('Remind me'));
+    await tapAndSettle(tester, find.text('Reserve seat A-102'));
+
+    final saved = await SharedPrefsReservationRepository(prefs)
+        .getReservations('dummy-user-id');
+    expect(saved.single.reminderEnabled, isFalse);
   });
 
   testWidgets('a second booking is refused while one is active', (
@@ -170,9 +190,11 @@ void main() {
 
     await tapAndSettle(tester, find.byTooltip('Back to catalog'));
     await tester.enterText(find.byType(TextField), 'zzzz');
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
-    expect(find.text('No books match "zzzz".'), findsOneWidget);
+    final noMatch = find.text('No books match "zzzz".');
+    for (var i = 0; i < 50 && noMatch.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(noMatch, findsOneWidget);
   });
 
   testWidgets('story 6: consent, generate, save, reopen and delete a note', (
