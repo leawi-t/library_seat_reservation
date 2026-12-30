@@ -744,7 +744,6 @@ packages:
     dependency: "direct main"
     description:
       name: permission_handler
-
       sha256: "92a4974876c5481afe75e7e08a368eac3e4a6983ec8932236f97cb17a606b060"
       url: "https://pub.dev"
     source: hosted
@@ -753,7 +752,6 @@ packages:
     dependency: transitive
     description:
       name: permission_handler_android
-
       sha256: "15d9e8147b5903c4ffa5b5e72df7183d3987f31c25d1bb07198e3c2aca0ae098"
       url: "https://pub.dev"
     source: hosted
