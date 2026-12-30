@@ -20,6 +20,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
   late final AppLifecycleListener _lifecycle;
 
+  bool _opening = false;
+
   @override
   void initState() {
     super.initState();
@@ -36,14 +38,26 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   Future<void> _open(String route) async {
-    final target = await ref
-        .read(scannerProvider.notifier)
-        .resolveSeatRoute(route);
+    if (_opening) return;
 
-    if (mounted) context.go(target);
+    _opening = true;
+
+    try {
+      final target = await ref
+          .read(scannerProvider.notifier)
+          .resolveSeatRoute(route);
+
+      if (mounted) {
+        context.go(target);
+      }
+    } finally {
+      _opening = false;
+    }
   }
 
   void _submitManualCode() {
+    if (_opening) return;
+
     final route = ref
         .read(scannerProvider.notifier)
         .resolveCode(_codeController.text);
@@ -55,6 +69,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   Future<void> _simulateScan() async {
+    if (_opening) return;
+
     final route = await ref.read(scannerProvider.notifier).scan();
 
     if (route != null && mounted) {
@@ -63,9 +79,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   }
 
   bool _onCameraCode(String code) {
-    final route = ref.read(scannerProvider.notifier).resolveCode(code);
+    if (_opening) return false;
+
+    final notifier = ref.read(scannerProvider.notifier);
+
+    final route = notifier.routeFor(code);
 
     if (route == null) return false;
+
+    notifier.clearError();
 
     _open(route);
     return true;
