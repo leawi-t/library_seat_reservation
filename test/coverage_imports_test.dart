@@ -75,6 +75,7 @@ import 'package:library_seat_reservation/features/reservations/presentation/widg
 import 'package:library_seat_reservation/features/reservations/presentation/widgets/no_active_reservation_card.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/widgets/reservation_preferences_section.dart';
 import 'package:library_seat_reservation/features/reservations/presentation/widgets/reservation_status_chip.dart';
+import 'package:library_seat_reservation/features/scanner/data/device_scanner_service.dart';
 import 'package:library_seat_reservation/features/scanner/data/fake_scanner_service.dart';
 import 'package:library_seat_reservation/features/scanner/domain/camera_permission_status.dart';
 import 'package:library_seat_reservation/features/scanner/domain/scan_code_parser.dart';
@@ -84,6 +85,7 @@ import 'package:library_seat_reservation/features/scanner/domain/scanner_service
 import 'package:library_seat_reservation/features/scanner/presentation/scanner_provider.dart';
 import 'package:library_seat_reservation/features/scanner/presentation/scanner_screen.dart';
 import 'package:library_seat_reservation/features/scanner/presentation/scanner_state.dart';
+import 'package:library_seat_reservation/features/scanner/presentation/widgets/camera_preview.dart';
 import 'package:library_seat_reservation/features/seats/data/firestore_seat_repository.dart';
 import 'package:library_seat_reservation/features/seats/data/in_memory_seat_repository.dart';
 import 'package:library_seat_reservation/features/seats/domain/booking_draft.dart';
