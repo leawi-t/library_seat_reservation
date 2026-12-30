@@ -15,9 +15,16 @@ final reservationRepositoryProvider = Provider<ReservationRepository>((ref) {
   return InMemoryReservationRepository();
 });
 
-/// Uses the signed-in user's UID, falling back to a guest ID when signed out.
+/// The signed-in user's UID, or `null` when browsing as a guest.
+final signedInUserIdProvider = Provider<String?>((ref) {
+  return ref.watch(authStateProvider).value?.uid ??
+      ref.watch(authRepositoryProvider).currentUser?.uid;
+});
+
+/// Uses the signed-in user's UID, falling back to a guest ID for local reads
+/// when signed out. Booking itself checks [signedInUserIdProvider].
 final currentUserIdProvider = Provider<String>((ref) {
-  return ref.watch(authStateProvider).value?.uid ?? 'dummy-user-id';
+  return ref.watch(signedInUserIdProvider) ?? 'dummy-user-id';
 });
 
 final myReservationsProvider =
@@ -38,6 +45,11 @@ class ReservationsNotifier extends AsyncNotifier<List<Reservation>> {
     required Seat seat,
     required BookingDraft draft,
   }) async {
+    final userId = ref.read(signedInUserIdProvider);
+    if (userId == null) {
+      return BookingFailure.signInRequired;
+    }
+
     final now = ref.read(clockProvider)();
     final existing = await future;
     if (existing.any((reservation) => reservation.isActiveAt(now))) {
@@ -56,7 +68,7 @@ class ReservationsNotifier extends AsyncNotifier<List<Reservation>> {
 
     final reservation = Reservation(
       id: 'res-${now.microsecondsSinceEpoch}',
-      userId: ref.read(currentUserIdProvider),
+      userId: userId,
       seatId: reservedSeat.id,
       seatCode: reservedSeat.code,
       startTime: draft.startTime,

@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all access by default unless explicitly permitted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Library seats: anyone can browse availability; clients cannot create or
+    // delete seats. Signed-in users can only reserve a free seat for themselves
+    // or release a seat they personally reserved.
+    match /seats/{seatId} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['isAvailable', 'reservedBy'])
+        && (
+          // Reserve a free seat as the signed-in user.
+          (resource.data.isAvailable == true
+            && request.resource.data.isAvailable == false
+            && request.resource.data.reservedBy == request.auth.uid)
+          ||
+          // Release a seat reserved by the signed-in user.
+          (resource.data.isAvailable == false
+            && resource.data.reservedBy == request.auth.uid
+            && request.resource.data.isAvailable == true
+            && request.resource.data.reservedBy == null)
+        );
+    }
+
+    // Reservations: strictly owner-only (uid must match userId).
+    match /reservations/{reservationId} {
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Saved study notes: strictly owner-only (uid must match userId).
+    match /studyNotes/{noteId} {
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
