@@ -82,9 +82,9 @@ void main() {
       password: 'test-password',
     );
     await seats.reserveSeat(
-  seatId,
-  until: DateTime.now().add(const Duration(hours: 1)),
-);
+      seatId,
+      until: DateTime.now().add(const Duration(hours: 1)),
+    );
     expect((await seats.getSeatById(seatId))!.isAvailable, isFalse);
 
     await auth.signOut();
