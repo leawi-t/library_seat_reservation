@@ -81,7 +81,10 @@ void main() {
       email: 'holder-$run@example.com',
       password: 'test-password',
     );
-    await seats.reserveSeat(seatId);
+    await seats.reserveSeat(
+      seatId,
+      until: DateTime.now().add(const Duration(hours: 1)),
+    );
     expect((await seats.getSeatById(seatId))!.isAvailable, isFalse);
 
     await auth.signOut();
