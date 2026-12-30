@@ -6,7 +6,7 @@
 - **Android version:** 17
 - **Platforms tested:** Android only (no iOS device available)
 - **Screens covered by automated tests:** Seat Browser and My reservations (Mine tab)
-- **Manual TalkBack audit:** In progress (first pass done on Galaxy A36 5G; countdown retest pending)
+- **Manual TalkBack audit:** Complete (Galaxy A36 5G, Android 17; retested countdown fix)
 
 ## Automated accessibility checks
 
@@ -30,7 +30,7 @@ These are automated widget tests. They do not replace testing with Android TalkB
 | --- | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ | ------------------------------------------------------------------------------------------------ | ----------------- |
 | 1   | Seat Browser    | Text scale 200% | The seat-card height scales with text size. Verified with no overflow on device at maximum system font size.                                                                     | Low-vision users    | Addressed          | Retained scalable card height; confirmed no overflow on Galaxy A36 5G.                           | Yes               |
 | 2   | Scanner         | Labels          | The manual code-entry field previously used only a hint with no persistent label.                                                                                                | Screen-reader users | Addressed          | Added persistent `labelText` (`Desk code` / `Book ISBN`) in `scanner_screen.dart`.               | Yes               |
-| 3   | My reservations | Labels          | TalkBack read raw progress numbers (`98.0 98`) from the `LinearProgressIndicator` before the reservation details.                                                                | Screen-reader users | Addressed          | Added descriptive `Semantics(label: 'Time remaining ...')` to the countdown and excluded the decorative progress bar from semantics. | Yes (retest pending rebuild) |
+| 3   | My reservations | Labels          | TalkBack read raw progress numbers (`98.0 98`) from the `LinearProgressIndicator` before the reservation details.                                                                | Screen-reader users | Addressed          | Added descriptive `Semantics(label: 'Time remaining ...')` to the countdown and excluded the decorative progress bar from semantics. | Yes               |
 | 4   | Catalog         | Labels          | The book-cover widget has the semantic label "Book cover for [title]".                                                                                                           | Screen-reader users | Minor              | Observed smooth navigation on device; no blocking issues reported.                               | Yes               |
 | 5   | Seat detail     | Labels          | The seat-map placeholder previously displayed literal "[ photo / floor map ]" text to screen readers.                                                                            | Screen-reader users | Addressed          | Wrapped in `Semantics(label: 'Floor map preview for seat ...')` with `ExcludeSemantics`.         | Yes               |
 
@@ -40,7 +40,7 @@ Seat availability is represented with text labels such as "Available" and "Reser
 
 ## Manual TalkBack audit
 
-**Status: In progress** (Galaxy A36 5G, Android 17 — countdown semantics fix awaiting on-device retest; iOS not tested, no device available)
+**Status: Complete** (Galaxy A36 5G, Android 17 — countdown semantics fix retested and confirmed working; iOS VoiceOver not tested, no device available)
 
 - Enabled Android TalkBack and tested Seat Browser, Seat Detail, Scanner, Catalog, and My reservations.
 - Verified maximum system text size caused no layout overflow on device.

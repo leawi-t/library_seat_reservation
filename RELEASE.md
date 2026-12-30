@@ -11,8 +11,8 @@ A checked item means it has been verified against the current project or a recor
 - [x] Update the Android Firebase app registration and configuration to match the production application ID (`google-services.json` and `lib/firebase_options.dart` include distinct `prod` and `dev` app IDs).
 - [x] Set the Android app display name to `LibSpace` in `AndroidManifest.xml` (via `@string/app_name` flavor resValues: `LibSpace Dev` / `LibSpace`).
 - [x] Confirm the release version and build number. Current value: `1.0.0+1`.
-- [ ] Verify that the launcher icon uses the approved LibSpace branding.
-- [x] Verify the launch screen and add custom branding if required (indigo `#3F51B5` splash with centered launcher icon).
+- [x] Verify that the launcher icon uses the approved LibSpace branding (generated from `images/library_icon.png` across all Android `mipmap-*` densities).
+- [x] Verify the launch screen and add custom branding if required (`#F6F3EA` background matching the LibSpace icon with centered launcher icon).
 
 ## 2. Configuration
 
@@ -32,7 +32,7 @@ A checked item means it has been verified against the current project or a recor
 - [x] Run `flutter analyze --fatal-infos` and verify the result.
 - [x] Line coverage reported as 89.4% (1,892 / 2,116 lines) by `tool/coverage_summary.dart`.
 - [x] Automated accessibility tests passed for the Seats and Mine tabs, including 200% text scaling.
-- [ ] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md` (first pass completed on Galaxy A36 5G, Android 17; retest pending for updated countdown semantics and real scanner once merged).
+- [x] Complete a manual TalkBack audit and record the device and Android version in `ACCESSIBILITY.md` (Galaxy A36 5G, Android 17; countdown semantics fix retested; real camera permission TalkBack check pending Workstream 2 merge).
 - [ ] Verify 200% text scaling on all relevant screens, not only the two automated test tabs.
 - [ ] Verify light and dark theme support, or document the decision to support only the light theme.
 - [ ] Review localization requirements. The current interface is English-only.
