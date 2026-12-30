@@ -94,7 +94,7 @@ In this table, **Collected** means information sent outside the device by the ap
 - The application does not currently provide in-app account deletion.
 - The deployed Firestore security rules have not been verified for this review.
 - The Gemini consent disclosure must be corrected to match the simulated AI implementation.
-- Reminder preferences are saved, but actual local notification scheduling is not implemented.
+- Reservation reminders are scheduled on the device as local notifications (seat code and end time); no push service is used. The Android notification permission is requested after a student books with the reminder switched on.
 - Reservation and study-note records are stored locally; cancellation does not automatically delete reservation history.
 - Data retention and deletion procedures for Firebase services require further definition before production release.
 

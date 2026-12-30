@@ -18,27 +18,79 @@ class ScannerScreen extends ConsumerStatefulWidget {
 class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   final TextEditingController _codeController = TextEditingController();
 
+  late final AppLifecycleListener _lifecycle;
+
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(scannerProvider.notifier).refreshPermission(),
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _codeController.dispose();
     super.dispose();
   }
 
+  Future<void> _open(String route) async {
+    if (_opening) return;
+
+    _opening = true;
+
+    try {
+      final target = await ref
+          .read(scannerProvider.notifier)
+          .resolveSeatRoute(route);
+
+      if (mounted) {
+        context.go(target);
+      }
+    } finally {
+      _opening = false;
+    }
+  }
+
   void _submitManualCode() {
+    if (_opening) return;
+
     final route = ref
         .read(scannerProvider.notifier)
         .resolveCode(_codeController.text);
+
     if (route != null) {
       _codeController.clear();
-      context.go(route);
+      _open(route);
     }
   }
 
   Future<void> _simulateScan() async {
+    if (_opening) return;
+
     final route = await ref.read(scannerProvider.notifier).scan();
+
     if (route != null && mounted) {
-      context.go(route);
+      await _open(route);
     }
+  }
+
+  bool _onCameraCode(String code) {
+    if (_opening) return false;
+
+    final notifier = ref.read(scannerProvider.notifier);
+
+    final route = notifier.routeFor(code);
+
+    if (route == null) return false;
+
+    notifier.clearError();
+
+    _open(route);
+    return true;
   }
 
   @override
@@ -60,6 +112,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     final notifier = ref.read(scannerProvider.notifier);
     final isDesk = state.mode == ScannerMode.deskQr;
     final cameraReady = state.permission == CameraPermissionStatus.granted;
+
+    final previewBuilder = ref.watch(cameraPreviewBuilderProvider);
+    final visible = TickerMode.valuesOf(context).enabled;
+    final preview = previewBuilder != null && cameraReady && visible
+        ? KeyedSubtree(
+            key: ValueKey(state.mode),
+            child: previewBuilder(state.mode, _onCameraCode),
+          )
+        : null;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -85,6 +146,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
           onGrantAccess: notifier.requestPermission,
           onOpenSettings: notifier.openSettings,
           onSimulateScan: _simulateScan,
+          preview: preview,
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
@@ -137,12 +199,14 @@ class _CameraPanel extends StatelessWidget {
     required this.onGrantAccess,
     required this.onOpenSettings,
     required this.onSimulateScan,
+    this.preview,
   });
 
   final ScannerState state;
   final VoidCallback onGrantAccess;
   final VoidCallback onOpenSettings;
   final VoidCallback onSimulateScan;
+  final Widget? preview;
 
   @override
   Widget build(BuildContext context) {
@@ -166,6 +230,22 @@ class _CameraPanel extends StatelessWidget {
 
   List<Widget> _granted(BuildContext context) {
     final isDesk = state.mode == ScannerMode.deskQr;
+
+    final livePreview = preview;
+    if (livePreview != null) {
+      return [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: livePreview,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          isDesk ? 'Point at the desk QR code' : 'Point at the book barcode',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ];
+    }
+
     return [
       Icon(
         Icons.qr_code_scanner,

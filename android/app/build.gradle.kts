@@ -28,10 +28,14 @@ if (isReleaseBuildRequested && !keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.example.library_seat_reservation"
-    compileSdk = flutter.compileSdkVersion
+
+    // Keep compileSdk aligned with the verified Android build configuration.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Needed by flutter_local_notifications.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -84,6 +88,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {
