@@ -9,6 +9,8 @@ import 'package:library_seat_reservation/features/auth/domain/app_user.dart';
 import 'package:library_seat_reservation/features/auth/presentation/auth_provider.dart';
 import 'package:library_seat_reservation/features/catalog/data/shared_prefs_study_note_repository.dart';
 import 'package:library_seat_reservation/features/catalog/presentation/study_notes_provider.dart';
+import 'package:library_seat_reservation/features/notifications/data/fake_notification_service.dart';
+import 'package:library_seat_reservation/features/notifications/presentation/notification_providers.dart';
 import 'package:library_seat_reservation/features/reservations/data/shared_prefs_reservation_repository.dart';
 import 'package:library_seat_reservation/features/reservations/data/shared_prefs_user_preferences_store.dart';
 import 'package:library_seat_reservation/features/reservations/domain/reservation_countdown.dart';
@@ -32,6 +34,7 @@ Future<void> pumpApp(
   required InMemorySeatRepository seats,
   CameraPermissionStatus camera = CameraPermissionStatus.granted,
   AppUser? signedInUser,
+  FakeNotificationService? notifications,
 }) async {
   // Tall phone, so flows do not depend on scroll positions.
   tester.view.physicalSize = const Size(420, 1600);
@@ -60,6 +63,9 @@ Future<void> pumpApp(
         ),
         scannerServiceProvider.overrideWithValue(
           FakeScannerService(initialPermission: camera),
+        ),
+        notificationServiceProvider.overrideWithValue(
+          notifications ?? FakeNotificationService(),
         ),
         // A fixed value avoids a real one-second timer.
         reservationCountdownProvider.overrideWith(
