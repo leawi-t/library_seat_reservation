@@ -1,15 +1,20 @@
 # Privacy Policy and Data Safety: LibSpace
 
-**Last reviewed:** 30-12-2026
+**Last reviewed:** 31-12-2026
 
 ## 1. About this application
 LibSpace is a student project developed at Addis Ababa University.
-Questions about data: **leawitad@gmail.com**.
+Questions about data: **leawitad234@gmail.com**.
 
 ## 2. What is used and why
 - **Email, password, optional display name:** account sign-up and sign-in
   (Firebase Authentication).
-- **Seat availability:** booking and cancelling update the seat in Cloud Firestore.
+- **Seat booking:** booking stores your account ID and the booking's expiry time
+  on the seat record in Cloud Firestore. Cancelling updates that record. Seat
+  records can be read without signing in.
+- **Camera:** used to read desk QR codes and book barcodes. The app does not
+  save or upload camera images. You can type the code instead.
+- **Reminders:** notifications about your reservation, scheduled on your device.
 - **Book searches and ISBNs:** sent to Open Library to find books and covers.
 - **AI study summaries:** after you agree, the book's title, authors, subject
   tags and your typed topic are sent to Google's Gemini API through Firebase AI
@@ -50,9 +55,10 @@ The app has no advertising and no analytics package of its own.
 | Permission | Purpose |
 |---|---|
 | `android.permission.INTERNET` | Firebase, Open Library and Gemini |
-
-The scanner is currently simulated and does not use the camera. Reminders are
-not yet scheduled as notifications.
+| `android.permission.CAMERA` | Scanning desk QR codes and book barcodes |
+| `android.permission.POST_NOTIFICATIONS` | Showing reservation reminders |
+| `android.permission.SCHEDULE_EXACT_ALARM` | Delivering reminders on time |
+| `android.permission.RECEIVE_BOOT_COMPLETED` | Restoring reminders after a restart |
 
 ## 8. Data safety table
 "Collected" means sent off the device.
@@ -61,7 +67,7 @@ not yet scheduled as notifications.
 |---|---|---|---|---|---|---|
 | Email and password | Yes | Sign-in | Firebase Authentication | Yes, only to use an account | Yes (HTTPS) | No in-app deletion |
 | Display name | Yes | Profile | Firebase Authentication | Yes | Yes (HTTPS) | No in-app deletion |
-| Seat availability | Yes | Booking | Cloud Firestore | Only when booking | Yes (HTTPS) | Cancelling frees the seat |
+| Seat booking (account ID, expiry time) | Yes | Booking | Cloud Firestore | Only when booking | Yes (HTTPS) | Cancelling frees the seat |
 | Search terms and ISBNs | Yes | Find books | Open Library | The first catalog query is automatic | Yes (HTTPS) | No control in the app |
 | Book details and study topic | Yes | AI summary | Google Gemini API | Yes, consent required | Yes (HTTPS) | No control in the app |
 | App and device integrity data | Yes | Block misuse | Google (App Check) | No | Yes (HTTPS) | No control in the app |
